@@ -1,0 +1,1280 @@
+<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta content="width=device-width, initial-scale=1.0" name="viewport"><meta content="web_dashboard" name="shell-type"><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"><style>@layer base{html,body{margin:0;padding:0;}body{overscroll-behavior:none;}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config={darkMode:"class",theme:{extend:{colors:{"surface-container":"#e5eeff","on-background":"#0b1c30","inverse-surface":"#213145","surface-variant":"#d3e4fe","inverse-primary":"#b4c5ff","secondary-fixed-dim":"#bec6e0","secondary":"#565e74","tertiary-fixed":"#cce5ff","error":"#ba1a1a","on-tertiary":"#ffffff","on-tertiary-container":"#e7f2ff","tertiary":"#005a89","outline":"#737686","surface-tint":"#0053db","tertiary-fixed-dim":"#93ccff","primary-fixed":"#dbe1ff","surface-container-highest":"#d3e4fe","secondary-container":"#dae2fd","surface-bright":"#f8f9ff","surface":"#f8f9ff","outline-variant":"#c3c6d7","surface-container-lowest":"#ffffff","on-tertiary-fixed":"#001d31","surface-container-low":"#eff4ff","primary-fixed-dim":"#b4c5ff","on-error-container":"#93000a","on-primary-fixed":"#00174b","on-surface-variant":"#434655","on-tertiary-fixed-variant":"#004b73","primary-container":"#2563eb","background":"#f8f9ff","on-primary-container":"#eeefff","primary":"#004ac6","on-secondary-fixed-variant":"#3f465c","surface-dim":"#cbdbf5","surface-container-high":"#dce9ff","inverse-on-surface":"#eaf1ff","on-secondary-fixed":"#131b2e","on-secondary-container":"#5c647a","tertiary-container":"#0073ae","error-container":"#ffdad6","on-error":"#ffffff","on-primary":"#ffffff","on-secondary":"#ffffff","on-primary-fixed-variant":"#003ea8","secondary-fixed":"#dae2fd","on-surface":"#0b1c30"},borderRadius:{DEFAULT:"0.25rem",lg:"0.5rem",xl:"0.75rem",full:"9999px"},spacing:{"space-xl":"2rem","space-xs":"0.25rem","space-md":"1rem","space-lg":"1.5rem",gutter:"1.5rem",margin:"2rem","space-sm":"0.5rem"},fontFamily:{"headline-md":["Inter"],"body-sm":["Inter"],"label-sm":["Inter"],"headline-lg":["Inter"],"label-md":["Inter"],"headline-xl":["Inter"],"headline-sm":["Inter"],"body-lg":["Inter"],"label-lg":["Inter"],"body-md":["Inter"]},fontSize:{"headline-md":["20px",{lineHeight:"28px",fontWeight:"600"}],"body-sm":["12px",{lineHeight:"16px",fontWeight:"400"}],"label-sm":["11px",{lineHeight:"14px",fontWeight:"600"}],"headline-lg":["24px",{lineHeight:"32px",fontWeight:"600"}],"label-md":["12px",{lineHeight:"16px",fontWeight:"500"}],"headline-xl":["30px",{lineHeight:"38px",fontWeight:"700"}],"headline-sm":["16px",{lineHeight:"24px",fontWeight:"600"}],"body-lg":["16px",{lineHeight:"24px",fontWeight:"400"}],"label-lg":["14px",{lineHeight:"20px",fontWeight:"500"}],"body-md":["14px",{lineHeight:"20px",fontWeight:"400"}]}}}};</script></head><body class="bg-background font-body-md text-on-surface antialiased"><aside class="fixed left-0 top-0 bottom-0 w-[248px] bg-surface-container-lowest border-r border-outline-variant/30 z-50 flex flex-col justify-between overflow-y-auto"><div class="flex flex-col"><div class="h-[72px] px-5 flex items-center gap-3 border-b border-outline-variant/20 shrink-0"><img alt="TallerPro Logo" class="h-8 w-auto object-contain" src="https://lh3.googleusercontent.com/aida/AEtjO1V6diPtjVdlRFrqXYiy7Oo_otAUFGy6WcIrlQS5OVxNQ3Iv84R3ZPlzjKrrxNEg5FWlNZgVIVziQphGjIo0DJIGB8FC_qiVU9e-B2KNIxVhhV3GlPDgcE5S7w0ZKB2X-0kb_aVgH8v3kw7hH-ndZLQzfurxrXM3VT8ptLcu3o_NCvXYMJMNbCrIK2587kYeoe_JFk6ir6gnXSpHYK4DDPr5bHNFDCWv_xONyS-NpgCj"><div class="flex flex-col min-w-0"><span class="font-headline-sm text-headline-sm text-on-surface tracking-tight truncate leading-none">TallerPro</span><span class="font-label-sm text-label-sm text-on-surface-variant truncate mt-1 leading-tight">Sistema de Gestión</span></div></div><nav class="flex flex-col px-3 py-4 gap-6" data-active-classes="bg-surface-container-low text-primary font-medium border-r-2 border-primary"><div class="flex flex-col gap-1"><span class="px-3 font-label-sm text-label-sm uppercase tracking-wider text-secondary">Principal</span><a class="flex items-center gap-3 px-3 py-2 rounded-lg text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors" data-path="dashboard" href="#"><span class="material-symbols-outlined text-[20px] text-secondary">dashboard</span><span class="font-label-lg text-label-lg">Dashboard</span></a></div><div class="flex flex-col gap-1"><span class="px-3 font-label-sm text-label-sm uppercase tracking-wider text-secondary">Operaciones</span><a class="flex items-center gap-3 px-3 py-2 rounded-lg text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors" data-path="clientes" href="#"><span class="material-symbols-outlined text-[20px] text-secondary">group</span><span class="font-label-lg text-label-lg">Clientes</span></a><a class="flex items-center gap-3 px-3 py-2 rounded-lg text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors" data-path="ordenes-de-trabajo" href="#"><span class="material-symbols-outlined text-[20px] text-secondary">build</span><span class="font-label-lg text-label-lg">Órdenes de trabajo</span></a><a class="flex items-center gap-3 px-3 py-2 rounded-lg text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors" data-path="programacion" href="#"><span class="material-symbols-outlined text-[20px] text-secondary">calendar_month</span><span class="font-label-lg text-label-lg">Programación</span></a></div><div class="flex flex-col gap-1"><span class="px-3 font-label-sm text-label-sm uppercase tracking-wider text-secondary">Recursos</span><a class="flex items-center gap-3 px-3 py-2 rounded-lg text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors" data-path="servicios" href="#"><span class="material-symbols-outlined text-[20px] text-secondary">handyman</span><span class="font-label-lg text-label-lg">Servicios</span></a><a class="flex items-center gap-3 px-3 py-2 rounded-lg hover:bg-surface-container-low hover:text-on-surface transition-colors bg-surface-container-low text-primary font-medium border-r-2 border-primary" data-path="materiales-y-almacen" href="#"><span class="material-symbols-outlined text-[20px] text-primary">inventory_2</span><span class="font-label-lg text-label-lg">Almacen</span></a><a class="flex items-center gap-3 px-3 py-2 rounded-lg transition-colors text-on-surface-variant" data-path="proveedores-y-compras" href="#"><span class="material-symbols-outlined text-[20px] text-secondary">shopping_cart</span><span class="font-label-lg text-label-lg">Proveedores</span></a><a class="flex items-center gap-3 px-3 py-2 rounded-lg text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors" data-path="trabajadores-y-destajos" href="#"><span class="material-symbols-outlined text-[20px] text-secondary">badge</span><span class="font-label-lg text-label-lg">Personal</span></a></div><div class="flex flex-col gap-1"><span class="px-3 font-label-sm text-label-sm uppercase tracking-wider text-secondary">Administración</span><a class="flex items-center gap-3 px-3 py-2 rounded-lg text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors" data-path="gastos" href="#"><span class="material-symbols-outlined text-[20px] text-secondary">payments</span><span class="font-label-lg text-label-lg">Salidas</span></a><a class="flex items-center gap-3 px-3 py-2 rounded-lg text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors" data-path="reportes" href="#"><span class="material-symbols-outlined text-[20px] text-secondary">query_stats</span><span class="font-label-lg text-label-lg">Reportes</span></a><a class="flex items-center gap-3 px-3 py-2 rounded-lg text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors" data-path="configuracion" href="#"><span class="material-symbols-outlined text-[20px] text-secondary">settings</span><span class="font-label-lg text-label-lg">Configuración</span></a></div></nav></div><div class="p-3 border-t border-outline-variant/30 shrink-0"><div class="flex items-center gap-3 p-2 rounded-lg hover:bg-surface-container-low transition-colors cursor-pointer"><img alt="David Miller" class="w-9 h-9 rounded-full object-cover shrink-0" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDTTdvrlrtk4sGUR6uBGi9hIYPIF1nMg3so7_egcQmTBi4bai9lxVHlQ3h21_yLule601aNkak7DzApQlnybHl4vvTno4274aReJ1JtDr2GX1Le_g_e-KAFPo2VFQJUevMBk797qvDmX5Wo6n5hkFDUhyzM8AHN4Lt3YcA6nImb8QWeValT2eHlqXDPN3PGXiQAr3Ad3d5CrxhYune5tiPdtyuR18V6bz-5v0EW4aQb"><div class="flex flex-col min-w-0 flex-1"><span class="font-label-lg text-label-lg text-on-surface truncate">David Miller</span><span class="inline-block px-1.5 py-0.5 rounded text-[10px] font-semibold bg-surface-container text-primary w-fit uppercase">Administrador</span></div><span class="material-symbols-outlined text-[18px] text-secondary">more_vert</span></div></div></aside><div class="pl-[248px]"><header class="fixed top-0 left-[248px] right-0 h-[72px] bg-surface-container-lowest border-b border-outline-variant/30 z-40 px-8 flex items-center justify-between"><div class="flex items-center gap-2 font-label-md text-label-md text-on-surface-variant">
+          <span class="hover:text-primary transition-colors cursor-pointer">Inicio</span>
+          <span class="material-symbols-outlined text-[14px] text-secondary">chevron_right</span>
+          <span class="text-on-surface font-semibold">Almacén</span>
+        </div><div class="flex items-center gap-5"><div class="flex items-center gap-3 pl-1"><img alt="Profile" class="w-8 h-8 rounded-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDTTdvrlrtk4sGUR6uBGi9hIYPIF1nMg3so7_egcQmTBi4bai9lxVHlQ3h21_yLule601aNkak7DzApQlnybHl4vvTno4274aReJ1JtDr2GX1Le_g_e-KAFPo2VFQJUevMBk797qvDmX5Wo6n5hkFDUhyzM8AHN4Lt3YcA6nImb8QWeValT2eHlqXDPN3PGXiQAr3Ad3d5CrxhYune5tiPdtyuR18V6bz-5v0EW4aQb"><div class="hidden lg:flex flex-col text-left"><span class="font-label-md text-label-md text-on-surface leading-tight">David Miller</span><span class="font-label-sm text-label-sm text-secondary leading-none">Administrador</span></div></div></div></header><main class="relative pt-[72px] bg-background px-8 py-6 min-h-screen"><div class="flex flex-col w-full space-y-6">
+<!-- SCRIPT PARA SINCRONIZAR SHELL EXTERNO (Breadcrumb y Menú Lateral Almacén) -->
+<script>
+    (function syncShell() {
+      // Ajustar item activo en el menú lateral
+      const navLinks = document.querySelectorAll('aside nav a');
+      navLinks.forEach(link => {
+        link.classList.remove('bg-surface-container-low', 'text-primary', 'font-medium', 'border-r-2', 'border-primary');
+        link.classList.add('text-on-surface-variant');
+        const icon = link.querySelector('.material-symbols-outlined');
+        if (icon) {
+          icon.classList.remove('text-primary');
+          icon.classList.add('text-secondary');
+        }
+      });
+      const almacenLink = document.querySelector('aside nav a[data-path="materiales-y-almacen"]');
+      if (almacenLink) {
+        almacenLink.classList.add('bg-surface-container-low', 'text-primary', 'font-medium', 'border-r-2', 'border-primary');
+        almacenLink.classList.remove('text-on-surface-variant');
+        const icon = almacenLink.querySelector('.material-symbols-outlined');
+        if (icon) {
+          icon.classList.add('text-primary');
+          icon.classList.remove('text-secondary');
+        }
+      }
+
+      // Actualizar breadcrumb superior del shell
+      const headerBreadcrumb = document.querySelector('header .font-label-md');
+      if (headerBreadcrumb) {
+        headerBreadcrumb.innerHTML = `
+          <span class="hover:text-primary transition-colors cursor-pointer">Inicio</span>
+          <span class="material-symbols-outlined text-[14px] text-secondary">chevron_right</span>
+          <span class="text-on-surface font-semibold">Almacén</span>
+        `;
+      }
+    })();
+  </script>
+<!-- CABECERA DE PÁGINA Y PESTAÑAS -->
+<div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+<div>
+<h1 class="font-headline-xl text-headline-xl text-on-surface tracking-tight">Almacén</h1>
+<p class="font-body-md text-body-md text-secondary mt-1">Administra los materiales, repuestos y existencias del taller.</p>
+</div>
+<!-- BOTÓN REGISTRAR MATERIAL (Vinculado a Pestaña Materiales) -->
+<div id="btn-registrar-wrapper">
+<button class="flex items-center gap-2 bg-primary hover:bg-primary-container text-on-primary px-4 py-2.5 rounded-lg shadow-sm font-label-lg text-label-lg transition-all active:scale-[0.98]" onclick="abrirModalRegistrar()">
+<span class="material-symbols-outlined text-[18px]">add</span>
+<span>Registrar material</span>
+</button>
+</div>
+</div>
+<!-- NAVEGACIÓN POR PESTAÑAS HORIZONTALES -->
+<div class="flex items-center gap-8 border-b-0 bg-surface-container-low/70 p-1.5 rounded-xl w-fit">
+
+
+</div>
+<!-- ========================================== -->
+<!-- VISTA 1: MATERIALES                        -->
+<!-- ========================================== -->
+<div class="flex flex-col space-y-4" id="vista-materiales">
+<!-- TARJETA PRINCIPAL DE MATERIALES -->
+<div class="bg-surface-container-lowest rounded-xl shadow-sm p-6 space-y-5">
+<!-- ENCABEZADO DE TARJETA Y FILTROS -->
+<div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-2">
+<div class="flex items-center gap-3">
+<h2 class="font-headline-md text-headline-md text-on-surface">Lista de materiales</h2>
+<span class="bg-surface-container text-primary font-label-sm text-label-sm px-2.5 py-0.5 rounded-full font-semibold" id="badge-total-materiales">7 registros</span>
+</div>
+<!-- BUSCADOR CON BOTÓN -->
+<div class="flex items-center gap-2 w-full lg:w-96">
+<div class="relative flex-1">
+<span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-[18px] text-secondary">search</span>
+<input class="w-full h-10 pl-9 pr-3 text-on-surface font-body-md text-body-md rounded-lg bg-surface-container-low focus:bg-surface-container-lowest outline-none transition-all placeholder:text-secondary/70" id="input-buscar-material" onkeyup="verificarEnterMaterial(event)" placeholder="Buscar por código o nombre del material..." type="text">
+</div>
+<button class="h-10 px-4 bg-primary hover:bg-primary-container text-on-primary rounded-lg font-label-lg text-label-lg flex items-center gap-1.5 shadow-sm transition-colors" onclick="buscarMateriales()">
+<span class="material-symbols-outlined text-[16px]">search</span>
+<span>Buscar</span>
+</button>
+</div>
+</div>
+<!-- TABLA DE MATERIALES -->
+<div class="overflow-x-auto rounded-lg">
+<table class="w-full text-left border-collapse">
+<thead>
+<tr class="bg-surface-container-low text-secondary font-label-sm text-label-sm uppercase tracking-wider h-11">
+<th class="px-4 py-2 font-semibold">Código</th>
+<th class="px-4 py-2 font-semibold">Material</th>
+<th class="px-4 py-2 font-semibold">Clasificación</th>
+<th class="px-4 py-2 font-semibold">Tipo</th>
+<th class="px-4 py-2 font-semibold text-right">Stock Físico</th>
+<th class="px-4 py-2 font-semibold text-right">Reservado</th>
+<th class="px-4 py-2 font-semibold text-right">Disponible</th>
+<th class="px-4 py-2 font-semibold text-center">Acciones</th>
+</tr>
+</thead>
+<tbody class="divide-y-0 text-on-surface font-body-md text-body-md" id="tbody-materiales">
+<!-- Fila 1 -->
+<tr class="hover:bg-surface-container-low/60 transition-colors h-14" data-id="MAT-001">
+<td class="px-4 py-3 font-semibold text-primary font-mono text-body-sm">MAT-001</td>
+<td class="px-4 py-3 font-medium text-on-surface">Pintura automotriz uretano azul</td>
+<td class="px-4 py-3">
+<span class="inline-flex items-center px-2.5 py-0.5 rounded-full font-label-sm text-label-sm bg-surface-container text-primary font-medium">Original</span>
+</td>
+<td class="px-4 py-3 text-secondary text-body-sm">En stock</td>
+<td class="px-4 py-3 text-right font-semibold text-on-surface">25</td>
+<td class="px-4 py-3 text-right text-secondary">5</td>
+<td class="px-4 py-3 text-right font-semibold text-primary">20</td>
+<td class="px-4 py-3">
+<div class="flex items-center justify-center gap-1 text-secondary">
+<button class="p-1.5 hover:text-primary hover:bg-surface-container rounded-lg transition-colors" onclick="verDetallesMaterial('MAT-001')" title="Ver detalles">
+<span class="material-symbols-outlined text-[18px]">visibility</span>
+</button>
+<button class="p-1.5 hover:text-primary hover:bg-surface-container rounded-lg transition-colors" onclick="editarMaterial('MAT-001')" title="Editar">
+<span class="material-symbols-outlined text-[18px]">edit</span>
+</button>
+<button class="p-1.5 hover:text-error hover:bg-error-container/40 rounded-lg transition-colors" onclick="confirmarEliminarMaterial('MAT-001')" title="Eliminar">
+<span class="material-symbols-outlined text-[18px]">delete</span>
+</button>
+</div>
+</td>
+</tr>
+<!-- Fila 2 -->
+<tr class="hover:bg-surface-container-low/60 transition-colors h-14" data-id="MAT-002">
+<td class="px-4 py-3 font-semibold text-primary font-mono text-body-sm">MAT-002</td>
+<td class="px-4 py-3 font-medium text-on-surface">Masilla poliéster ultraligera</td>
+<td class="px-4 py-3">
+<span class="inline-flex items-center px-2.5 py-0.5 rounded-full font-label-sm text-label-sm bg-secondary-container text-on-secondary-container font-medium">Alternativo</span>
+</td>
+<td class="px-4 py-3 text-secondary text-body-sm">En stock</td>
+<td class="px-4 py-3 text-right font-semibold text-on-surface">14</td>
+<td class="px-4 py-3 text-right text-secondary">2</td>
+<td class="px-4 py-3 text-right font-semibold text-primary">12</td>
+<td class="px-4 py-3">
+<div class="flex items-center justify-center gap-1 text-secondary">
+<button class="p-1.5 hover:text-primary hover:bg-surface-container rounded-lg transition-colors" onclick="verDetallesMaterial('MAT-002')" title="Ver detalles">
+<span class="material-symbols-outlined text-[18px]">visibility</span>
+</button>
+<button class="p-1.5 hover:text-primary hover:bg-surface-container rounded-lg transition-colors" onclick="editarMaterial('MAT-002')" title="Editar">
+<span class="material-symbols-outlined text-[18px]">edit</span>
+</button>
+<button class="p-1.5 hover:text-error hover:bg-error-container/40 rounded-lg transition-colors" onclick="confirmarEliminarMaterial('MAT-002')" title="Eliminar">
+<span class="material-symbols-outlined text-[18px]">delete</span>
+</button>
+</div>
+</td>
+</tr>
+<!-- Fila 3 -->
+<tr class="hover:bg-surface-container-low/60 transition-colors h-14" data-id="REP-104">
+<td class="px-4 py-3 font-semibold text-primary font-mono text-body-sm">REP-104</td>
+<td class="px-4 py-3 font-medium text-on-surface">Filtro de aceite sintético</td>
+<td class="px-4 py-3">
+<span class="inline-flex items-center px-2.5 py-0.5 rounded-full font-label-sm text-label-sm bg-surface-container text-primary font-medium">Original</span>
+</td>
+<td class="px-4 py-3 text-secondary text-body-sm">Ambos</td>
+<td class="px-4 py-3 text-right font-semibold text-on-surface">8</td>
+<td class="px-4 py-3 text-right text-secondary">0</td>
+<td class="px-4 py-3 text-right font-semibold text-primary">8</td>
+<td class="px-4 py-3">
+<div class="flex items-center justify-center gap-1 text-secondary">
+<button class="p-1.5 hover:text-primary hover:bg-surface-container rounded-lg transition-colors" onclick="verDetallesMaterial('REP-104')" title="Ver detalles">
+<span class="material-symbols-outlined text-[18px]">visibility</span>
+</button>
+<button class="p-1.5 hover:text-primary hover:bg-surface-container rounded-lg transition-colors" onclick="editarMaterial('REP-104')" title="Editar">
+<span class="material-symbols-outlined text-[18px]">edit</span>
+</button>
+<button class="p-1.5 hover:text-error hover:bg-error-container/40 rounded-lg transition-colors" onclick="confirmarEliminarMaterial('REP-104')" title="Eliminar">
+<span class="material-symbols-outlined text-[18px]">delete</span>
+</button>
+</div>
+</td>
+</tr>
+<!-- Fila 4 -->
+<tr class="hover:bg-surface-container-low/60 transition-colors h-14" data-id="REP-210">
+<td class="px-4 py-3 font-semibold text-primary font-mono text-body-sm">REP-210</td>
+<td class="px-4 py-3 font-medium text-on-surface">Pastillas de freno delanteras</td>
+<td class="px-4 py-3">
+<span class="inline-flex items-center px-2.5 py-0.5 rounded-full font-label-sm text-label-sm bg-surface-variant text-on-surface-variant font-medium">Segundo uso</span>
+</td>
+<td class="px-4 py-3 text-secondary text-body-sm">A pedido</td>
+<td class="px-4 py-3 text-right font-semibold text-on-surface">30</td>
+<td class="px-4 py-3 text-right text-secondary">4</td>
+<td class="px-4 py-3 text-right font-semibold text-primary">26</td>
+<td class="px-4 py-3">
+<div class="flex items-center justify-center gap-1 text-secondary">
+<button class="p-1.5 hover:text-primary hover:bg-surface-container rounded-lg transition-colors" onclick="verDetallesMaterial('REP-210')" title="Ver detalles">
+<span class="material-symbols-outlined text-[18px]">visibility</span>
+</button>
+<button class="p-1.5 hover:text-primary hover:bg-surface-container rounded-lg transition-colors" onclick="editarMaterial('REP-210')" title="Editar">
+<span class="material-symbols-outlined text-[18px]">edit</span>
+</button>
+<button class="p-1.5 hover:text-error hover:bg-error-container/40 rounded-lg transition-colors" onclick="confirmarEliminarMaterial('REP-210')" title="Eliminar">
+<span class="material-symbols-outlined text-[18px]">delete</span>
+</button>
+</div>
+</td>
+</tr>
+<!-- Fila 5 -->
+<tr class="hover:bg-surface-container-low/60 transition-colors h-14" data-id="MAT-005">
+<td class="px-4 py-3 font-semibold text-primary font-mono text-body-sm">MAT-005</td>
+<td class="px-4 py-3 font-medium text-on-surface">Barniz transparente poliuretano</td>
+<td class="px-4 py-3">
+<span class="inline-flex items-center px-2.5 py-0.5 rounded-full font-label-sm text-label-sm bg-surface-container text-primary font-medium">Original</span>
+</td>
+<td class="px-4 py-3 text-secondary text-body-sm">En stock</td>
+<td class="px-4 py-3 text-right font-semibold text-on-surface">18</td>
+<td class="px-4 py-3 text-right text-secondary">3</td>
+<td class="px-4 py-3 text-right font-semibold text-primary">15</td>
+<td class="px-4 py-3">
+<div class="flex items-center justify-center gap-1 text-secondary">
+<button class="p-1.5 hover:text-primary hover:bg-surface-container rounded-lg transition-colors" onclick="verDetallesMaterial('MAT-005')" title="Ver detalles">
+<span class="material-symbols-outlined text-[18px]">visibility</span>
+</button>
+<button class="p-1.5 hover:text-primary hover:bg-surface-container rounded-lg transition-colors" onclick="editarMaterial('MAT-005')" title="Editar">
+<span class="material-symbols-outlined text-[18px]">edit</span>
+</button>
+<button class="p-1.5 hover:text-error hover:bg-error-container/40 rounded-lg transition-colors" onclick="confirmarEliminarMaterial('MAT-005')" title="Eliminar">
+<span class="material-symbols-outlined text-[18px]">delete</span>
+</button>
+</div>
+</td>
+</tr>
+<!-- Fila 6 -->
+<tr class="hover:bg-surface-container-low/60 transition-colors h-14" data-id="REP-312">
+<td class="px-4 py-3 font-semibold text-primary font-mono text-body-sm">REP-312</td>
+<td class="px-4 py-3 font-medium text-on-surface">Bujías de encendido Iridium</td>
+<td class="px-4 py-3">
+<span class="inline-flex items-center px-2.5 py-0.5 rounded-full font-label-sm text-label-sm bg-secondary-container text-on-secondary-container font-medium">Alternativo</span>
+</td>
+<td class="px-4 py-3 text-secondary text-body-sm">En stock</td>
+<td class="px-4 py-3 text-right font-semibold text-on-surface">40</td>
+<td class="px-4 py-3 text-right text-secondary">8</td>
+<td class="px-4 py-3 text-right font-semibold text-primary">32</td>
+<td class="px-4 py-3">
+<div class="flex items-center justify-center gap-1 text-secondary">
+<button class="p-1.5 hover:text-primary hover:bg-surface-container rounded-lg transition-colors" onclick="verDetallesMaterial('REP-312')" title="Ver detalles">
+<span class="material-symbols-outlined text-[18px]">visibility</span>
+</button>
+<button class="p-1.5 hover:text-primary hover:bg-surface-container rounded-lg transition-colors" onclick="editarMaterial('REP-312')" title="Editar">
+<span class="material-symbols-outlined text-[18px]">edit</span>
+</button>
+<button class="p-1.5 hover:text-error hover:bg-error-container/40 rounded-lg transition-colors" onclick="confirmarEliminarMaterial('REP-312')" title="Eliminar">
+<span class="material-symbols-outlined text-[18px]">delete</span>
+</button>
+</div>
+</td>
+</tr>
+<!-- Fila 7 -->
+<tr class="hover:bg-surface-container-low/60 transition-colors h-14" data-id="MAT-007">
+<td class="px-4 py-3 font-semibold text-primary font-mono text-body-sm">MAT-007</td>
+<td class="px-4 py-3 font-medium text-on-surface">Thinner acrílico extra</td>
+<td class="px-4 py-3">
+<span class="inline-flex items-center px-2.5 py-0.5 rounded-full font-label-sm text-label-sm bg-surface-container text-primary font-medium">Original</span>
+</td>
+<td class="px-4 py-3 text-secondary text-body-sm">Ambos</td>
+<td class="px-4 py-3 text-right font-semibold text-on-surface">16</td>
+<td class="px-4 py-3 text-right text-secondary">1</td>
+<td class="px-4 py-3 text-right font-semibold text-primary">15</td>
+<td class="px-4 py-3">
+<div class="flex items-center justify-center gap-1 text-secondary">
+<button class="p-1.5 hover:text-primary hover:bg-surface-container rounded-lg transition-colors" onclick="verDetallesMaterial('MAT-007')" title="Ver detalles">
+<span class="material-symbols-outlined text-[18px]">visibility</span>
+</button>
+<button class="p-1.5 hover:text-primary hover:bg-surface-container rounded-lg transition-colors" onclick="editarMaterial('MAT-007')" title="Editar">
+<span class="material-symbols-outlined text-[18px]">edit</span>
+</button>
+<button class="p-1.5 hover:text-error hover:bg-error-container/40 rounded-lg transition-colors" onclick="confirmarEliminarMaterial('MAT-007')" title="Eliminar">
+<span class="material-symbols-outlined text-[18px]">delete</span>
+</button>
+</div>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+<!-- ESTADO VACÍO EN BÚSQUEDA -->
+<div class="hidden py-12 flex flex-col items-center justify-center text-center" id="sin-resultados-materiales">
+<div class="w-12 h-12 rounded-full bg-surface-container flex items-center justify-center text-secondary mb-3">
+<span class="material-symbols-outlined text-[24px]">inventory_2</span>
+</div>
+<p class="font-headline-sm text-headline-sm text-on-surface">No se encontraron materiales</p>
+<p class="font-body-md text-body-md text-secondary mt-1">Intenta con otro código o nombre de material.</p>
+<button class="mt-4 px-4 py-2 bg-surface-container hover:bg-surface-container-high text-primary font-label-md text-label-md rounded-lg transition-colors" onclick="limpiarFiltroMateriales()">
+          Restablecer lista
+        </button>
+</div>
+<!-- PIE DE PAGINACIÓN DISCRETO -->
+<div class="flex items-center justify-between pt-4 border-t-0 text-secondary font-label-md text-label-md">
+<span id="label-info-conteo">Mostrando 7 de 7 materiales registrados</span>
+<div class="flex items-center gap-1">
+<button class="px-2.5 py-1 rounded bg-surface-container-low text-secondary hover:text-on-surface disabled:opacity-50" disabled="">
+<span class="material-symbols-outlined text-[16px]">chevron_left</span>
+</button>
+<span class="px-2 py-0.5 rounded bg-primary text-on-primary font-semibold text-body-sm">1</span>
+<button class="px-2.5 py-1 rounded bg-surface-container-low text-secondary hover:text-on-surface disabled:opacity-50" disabled="">
+<span class="material-symbols-outlined text-[16px]">chevron_right</span>
+</button>
+</div>
+</div>
+</div>
+</div>
+<!-- ========================================== -->
+<!-- VISTA 2: MOVIMIENTOS DE ALMACÉN            -->
+<!-- ========================================== -->
+<div class="hidden flex flex-col space-y-4" id="vista-movimientos">
+<!-- SUBENCABEZADO DE MOVIMIENTOS -->
+<div class="bg-surface-container-lowest rounded-xl shadow-sm p-6 space-y-5">
+<div class="flex flex-col md:flex-row md:items-center justify-between gap-2">
+<div>
+<h2 class="font-headline-md text-headline-md text-on-surface">Movimientos de almacén</h2>
+<p class="font-body-md text-body-md text-secondary mt-0.5">Consulta las entradas, salidas y devoluciones de materiales del taller.</p>
+</div>
+<span class="bg-surface-container text-primary font-label-sm text-label-sm px-2.5 py-1 rounded-full font-semibold w-fit">
+          Histórico actualizado
+        </span>
+</div>
+<!-- BARRA DE FILTROS INTEGRADA -->
+<div class="grid grid-cols-1 md:grid-cols-4 gap-3 pt-2">
+<!-- BUSCADOR -->
+<div class="relative md:col-span-2">
+<span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-[18px] text-secondary">search</span>
+<input class="w-full h-10 pl-9 pr-3 text-on-surface font-body-md text-body-md rounded-lg bg-surface-container-low focus:bg-surface-container-lowest outline-none transition-all placeholder:text-secondary/70" id="input-buscar-movimiento" onkeyup="filtrarMovimientos()" placeholder="Buscar por material, código o referencia..." type="text">
+</div>
+<!-- SELECTOR TIPO -->
+<div>
+<select class="w-full h-10 px-3 text-on-surface font-body-md text-body-md rounded-lg bg-surface-container-low focus:bg-surface-container-lowest outline-none transition-all cursor-pointer" id="select-tipo-movimiento" onchange="filtrarMovimientos()">
+<option value="">Tipo de movimiento: Todos</option>
+<option value="Entrada">Entrada</option>
+<option value="Salida por consumo">Salida por consumo</option>
+<option value="Devolución">Devolución</option>
+<option value="Ajuste">Ajuste</option>
+</select>
+</div>
+<!-- SELECTOR RANGO FECHAS -->
+<div class="flex items-center gap-2">
+<div class="relative flex-1">
+<span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-[18px] text-secondary">calendar_today</span>
+<select class="w-full h-10 pl-9 pr-3 text-on-surface font-body-md text-body-md rounded-lg bg-surface-container-low focus:bg-surface-container-lowest outline-none transition-all cursor-pointer" id="select-rango-fechas">
+<option value="30">Últimos 30 días</option>
+<option value="7">Últimos 7 días</option>
+<option value="90">Últimos 3 meses</option>
+<option value="365">Este año</option>
+</select>
+</div>
+<button class="h-10 px-3.5 bg-primary hover:bg-primary-container text-on-primary rounded-lg font-label-md text-label-md transition-colors flex items-center justify-center shrink-0" onclick="filtrarMovimientos()">
+<span class="material-symbols-outlined text-[18px]">tune</span>
+</button>
+</div>
+</div>
+<!-- TABLA DE MOVIMIENTOS -->
+<div class="overflow-x-auto rounded-lg">
+<table class="w-full text-left border-collapse">
+<thead>
+<tr class="bg-surface-container-low text-secondary font-label-sm text-label-sm uppercase tracking-wider h-11">
+<th class="px-4 py-2 font-semibold">Fecha</th>
+<th class="px-4 py-2 font-semibold">Código</th>
+<th class="px-4 py-2 font-semibold">Material</th>
+<th class="px-4 py-2 font-semibold">Tipo de Movimiento</th>
+<th class="px-4 py-2 font-semibold text-right">Cantidad</th>
+<th class="px-4 py-2 font-semibold">Referencia</th>
+<th class="px-4 py-2 font-semibold">Responsable</th>
+</tr>
+</thead>
+<tbody class="divide-y-0 text-on-surface font-body-md text-body-md" id="tbody-movimientos">
+<!-- Movimiento 1 -->
+<tr class="hover:bg-surface-container-low/60 transition-colors h-14" data-tipo="Entrada">
+<td class="px-4 py-3 text-secondary font-mono text-body-sm">08/11/2026</td>
+<td class="px-4 py-3 font-semibold text-primary font-mono text-body-sm">MAT-001</td>
+<td class="px-4 py-3 font-medium text-on-surface">Pintura automotriz uretano azul</td>
+<td class="px-4 py-3">
+<span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full font-label-sm text-label-sm bg-surface-container text-primary font-medium">
+<span class="material-symbols-outlined text-[14px]">arrow_downward</span>
+                  Entrada
+                </span>
+</td>
+<td class="px-4 py-3 text-right font-semibold font-mono text-primary">+10</td>
+<td class="px-4 py-3 text-on-surface-variant font-medium">Compra COMP-001</td>
+<td class="px-4 py-3 text-secondary">David Miller</td>
+</tr>
+<!-- Movimiento 2 -->
+<tr class="hover:bg-surface-container-low/60 transition-colors h-14" data-tipo="Salida por consumo">
+<td class="px-4 py-3 text-secondary font-mono text-body-sm">08/11/2026</td>
+<td class="px-4 py-3 font-semibold text-primary font-mono text-body-sm">MAT-002</td>
+<td class="px-4 py-3 font-medium text-on-surface">Masilla poliéster ultraligera</td>
+<td class="px-4 py-3">
+<span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full font-label-sm text-label-sm bg-error-container text-error font-medium">
+<span class="material-symbols-outlined text-[14px]">arrow_upward</span>
+                  Salida por consumo
+                </span>
+</td>
+<td class="px-4 py-3 text-right font-semibold font-mono text-error">-2</td>
+<td class="px-4 py-3 text-on-surface-variant font-medium">OT-00015</td>
+<td class="px-4 py-3 text-secondary">Carlos Mendoza</td>
+</tr>
+<!-- Movimiento 3 -->
+<tr class="hover:bg-surface-container-low/60 transition-colors h-14" data-tipo="Salida por consumo">
+<td class="px-4 py-3 text-secondary font-mono text-body-sm">07/11/2026</td>
+<td class="px-4 py-3 font-semibold text-primary font-mono text-body-sm">REP-104</td>
+<td class="px-4 py-3 font-medium text-on-surface">Filtro de aceite sintético</td>
+<td class="px-4 py-3">
+<span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full font-label-sm text-label-sm bg-error-container text-error font-medium">
+<span class="material-symbols-outlined text-[14px]">arrow_upward</span>
+                  Salida por consumo
+                </span>
+</td>
+<td class="px-4 py-3 text-right font-semibold font-mono text-error">-1</td>
+<td class="px-4 py-3 text-on-surface-variant font-medium">OT-00012</td>
+<td class="px-4 py-3 text-secondary">David Miller</td>
+</tr>
+<!-- Movimiento 4 -->
+<tr class="hover:bg-surface-container-low/60 transition-colors h-14" data-tipo="Devolución">
+<td class="px-4 py-3 text-secondary font-mono text-body-sm">06/11/2026</td>
+<td class="px-4 py-3 font-semibold text-primary font-mono text-body-sm">MAT-005</td>
+<td class="px-4 py-3 font-medium text-on-surface">Barniz transparente poliuretano</td>
+<td class="px-4 py-3">
+<span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full font-label-sm text-label-sm bg-tertiary-fixed text-on-tertiary-fixed-variant font-medium">
+<span class="material-symbols-outlined text-[14px]">replay</span>
+                  Devolución
+                </span>
+</td>
+<td class="px-4 py-3 text-right font-semibold font-mono text-tertiary">+1</td>
+<td class="px-4 py-3 text-on-surface-variant font-medium">OT-00010</td>
+<td class="px-4 py-3 text-secondary">Carlos Mendoza</td>
+</tr>
+<!-- Movimiento 5 -->
+<tr class="hover:bg-surface-container-low/60 transition-colors h-14" data-tipo="Ajuste">
+<td class="px-4 py-3 text-secondary font-mono text-body-sm">04/11/2026</td>
+<td class="px-4 py-3 font-semibold text-primary font-mono text-body-sm">MAT-007</td>
+<td class="px-4 py-3 font-medium text-on-surface">Thinner acrílico extra</td>
+<td class="px-4 py-3">
+<span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full font-label-sm text-label-sm bg-secondary-container text-on-secondary-fixed font-medium">
+<span class="material-symbols-outlined text-[14px]">tune</span>
+                  Ajuste
+                </span>
+</td>
+<td class="px-4 py-3 text-right font-semibold font-mono text-secondary">-1</td>
+<td class="px-4 py-3 text-on-surface-variant font-medium">Ajuste AJ-003</td>
+<td class="px-4 py-3 text-secondary">Encargado de Almacén</td>
+</tr>
+<!-- Movimiento 6 -->
+<tr class="hover:bg-surface-container-low/60 transition-colors h-14" data-tipo="Entrada">
+<td class="px-4 py-3 text-secondary font-mono text-body-sm">01/11/2026</td>
+<td class="px-4 py-3 font-semibold text-primary font-mono text-body-sm">REP-210</td>
+<td class="px-4 py-3 font-medium text-on-surface">Pastillas de freno delanteras</td>
+<td class="px-4 py-3">
+<span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full font-label-sm text-label-sm bg-surface-container text-primary font-medium">
+<span class="material-symbols-outlined text-[14px]">arrow_downward</span>
+                  Entrada
+                </span>
+</td>
+<td class="px-4 py-3 text-right font-semibold font-mono text-primary">+15</td>
+<td class="px-4 py-3 text-on-surface-variant font-medium">Compra COMP-003</td>
+<td class="px-4 py-3 text-secondary">David Miller</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="hidden py-10 flex flex-col items-center justify-center text-center" id="sin-resultados-movimientos">
+<p class="font-headline-sm text-headline-sm text-on-surface">No se encontraron movimientos</p>
+<p class="font-body-md text-body-md text-secondary mt-1">Prueba seleccionando otro criterio o tipo de movimiento.</p>
+</div>
+</div>
+</div>
+<!-- ========================================== -->
+<!-- MODAL: REGISTRAR MATERIAL                  -->
+<!-- ========================================== -->
+<div class="fixed inset-0 z-50 bg-inverse-surface/40 backdrop-blur-sm flex items-center justify-center p-4" id="modal-registrar">
+<div class="bg-surface-container-lowest rounded-xl shadow-xl w-full max-w-2xl overflow-hidden animate-in fade-in zoom-in-95 duration-150">
+<!-- CABECERA MODAL -->
+<div class="px-6 py-4 flex items-center justify-between border-b-0 bg-surface-container-low/40">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary text-[22px]">add_box</span>
+<h3 class="font-headline-md text-headline-md text-on-surface">Registrar material</h3>
+</div>
+<button class="p-1 text-secondary hover:text-on-surface hover:bg-surface-container rounded-lg transition-colors" onclick="cerrarModalRegistrar()">
+<span class="material-symbols-outlined text-[20px]">close</span>
+</button>
+</div>
+<!-- FORMULARIO 2 COLUMNAS (SIN STOCK EDITABLE) -->
+<form class="p-6 space-y-4" id="form-registrar-material" onsubmit="guardarNuevoMaterial(event)"><div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+  <!-- Código -->
+  <div class="space-y-1.5">
+    <label class="font-label-md text-label-md text-on-surface-variant font-medium">Código <span class="text-error">*</span></label>
+    <input class="w-full h-10 px-3 text-on-surface font-body-md text-body-md rounded-lg bg-surface-container-low focus:bg-surface-container-lowest outline-none transition-all" id="reg-codigo" placeholder="ej. MAT-008" required="" type="text">
+  </div>
+  <!-- Nombre -->
+  <div class="space-y-1.5">
+    <label class="font-label-md text-label-md text-on-surface-variant font-medium">Nombre del material <span class="text-error">*</span></label>
+    <input class="w-full h-10 px-3 text-on-surface font-body-md text-body-md rounded-lg bg-surface-container-low focus:bg-surface-container-lowest outline-none transition-all" id="reg-nombre" placeholder="ej. Sellador de juntas acrílico" required="" type="text">
+  </div>
+  <!-- Clasificación -->
+  <div class="space-y-1.5">
+    <label class="font-label-md text-label-md text-on-surface-variant font-medium">Clasificación <span class="text-error">*</span></label>
+    <select class="w-full h-10 px-3 text-on-surface font-body-md text-body-md rounded-lg bg-surface-container-low focus:bg-surface-container-lowest outline-none transition-all cursor-pointer" id="reg-clasificacion" required="">
+      <option value="Original">Original</option>
+      <option value="Alternativo">Alternativo</option>
+      <option value="Segundo uso">Segundo uso</option>
+    </select>
+  </div>
+  <!-- Tipo de abastecimiento -->
+  <div class="space-y-1.5">
+    <label class="font-label-md text-label-md text-on-surface-variant font-medium">Tipo de abastecimiento <span class="text-error">*</span></label>
+    <select class="w-full h-10 px-3 text-on-surface font-body-md text-body-md rounded-lg bg-surface-container-low focus:bg-surface-container-lowest outline-none transition-all cursor-pointer" id="reg-tipo" required="">
+      <option value="En stock">En stock</option>
+      <option value="A pedido">A pedido</option>
+      <option value="Ambos">Ambos</option>
+    </select>
+  </div>
+  <!-- FILA NUEVA: Marca y Proveedor -->
+  <!-- Marca -->
+  <div class="space-y-1.5">
+    <label class="font-label-md text-label-md text-on-surface-variant font-medium">Marca (opcional)</label>
+    <input class="w-full h-10 px-3 text-on-surface font-body-md text-body-md rounded-lg bg-surface-container-low focus:bg-surface-container-lowest outline-none transition-all" id="reg-marca" placeholder="Ej. 3M, Bosch, Sherwin-Williams" type="text">
+  </div>
+  <!-- Proveedor (Desplegable interactivo con buscador y dropdown) -->
+  <div class="space-y-1.5 relative" id="reg-proveedor-container">
+    <label class="font-label-md text-label-md text-on-surface-variant font-medium">Proveedor (opcional)</label>
+    <div class="relative">
+      <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-[18px] text-secondary">search</span>
+      <input class="w-full h-10 pl-9 pr-8 text-on-surface font-body-md text-body-md rounded-lg bg-surface-container-low focus:bg-surface-container-lowest outline-none transition-all placeholder:text-secondary/70" id="reg-proveedor-input" onfocus="mostrarDropdownProveedor('reg')" oninput="filtrarProveedoresDropdown('reg')" placeholder="Buscar o seleccionar proveedor..." type="text" autocomplete="off">
+      <span class="material-symbols-outlined absolute right-2.5 top-1/2 -translate-y-1/2 text-[18px] text-secondary cursor-pointer pointer-events-none">expand_more</span>
+      <input id="reg-proveedor-id" type="hidden" value="">
+    </div>
+    <div class="absolute left-0 right-0 top-full mt-1 bg-surface-container-lowest border border-outline-variant/30 rounded-lg shadow-xl max-h-48 overflow-y-auto z-50 hidden" id="reg-proveedor-dropdown">
+      <!-- Opciones renderizadas dinámicamente -->
+    </div>
+  </div>
+  <!-- Unidad de medida -->
+  <div class="space-y-1.5">
+    <label class="font-label-md text-label-md text-on-surface-variant font-medium">Unidad de medida <span class="text-error">*</span></label>
+    <select class="w-full h-10 px-3 text-on-surface font-body-md text-body-md rounded-lg bg-surface-container-low focus:bg-surface-container-lowest outline-none transition-all cursor-pointer" id="reg-unidad" required="">
+      <option value="Unidad">Unidad</option>
+      <option value="Litro">Litro</option>
+      <option value="Kilogramo">Kilogramo</option>
+      <option value="Metro">Metro</option>
+      <option value="Juego">Juego</option>
+    </select>
+  </div>
+  <!-- Precios y Margen de ganancia en 3 columnas -->
+  <div class="grid grid-cols-3 gap-2">
+    <div class="space-y-1.5">
+      <label class="font-label-md text-label-md text-on-surface-variant font-medium truncate block">P. Compra</label>
+      <input class="w-full h-10 px-2.5 text-on-surface font-body-md text-body-md rounded-lg bg-surface-container-low focus:bg-surface-container-lowest outline-none transition-all" id="reg-pcompra" oninput="recalcularPrecioVenta('reg')" placeholder="S/ 45.00" type="text">
+    </div>
+    <div class="space-y-1.5">
+      <label class="font-label-md text-label-md text-on-surface-variant font-medium truncate block">Margen</label>
+      <select class="w-full h-10 px-2 text-on-surface font-body-md text-body-md rounded-lg bg-surface-container-low focus:bg-surface-container-lowest outline-none transition-all cursor-pointer text-center" id="reg-margen" onchange="recalcularPrecioVenta('reg')">
+        <option value="10">10%</option>
+        <option value="15">15%</option>
+        <option value="20">20%</option>
+        <option value="25">25%</option>
+        <option value="30">30%</option>
+        <option value="35">35%</option>
+        <option value="40" selected="">40%</option>
+        <option value="50">50%</option>
+        <option value="60">60%</option>
+        <option value="70">70%</option>
+        <option value="80">80%</option>
+        <option value="90">90%</option>
+        <option value="100">100%</option>
+      </select>
+    </div>
+    <div class="space-y-1.5">
+      <label class="font-label-md text-label-md text-on-surface-variant font-medium truncate block">P. Venta</label>
+      <input class="w-full h-10 px-2.5 text-on-surface font-body-md text-body-md rounded-lg bg-surface-container-low focus:bg-surface-container-lowest outline-none transition-all font-semibold text-primary" id="reg-pventa" placeholder="S/ 63.00" type="text">
+    </div>
+  </div>
+  <!-- Descripción (abarca 2 cols) -->
+  <div class="md:col-span-2 space-y-1.5">
+    <label class="font-label-md text-label-md text-on-surface-variant font-medium">Descripción (opcional)</label>
+    <textarea class="w-full p-3 text-on-surface font-body-md text-body-md rounded-lg bg-surface-container-low focus:bg-surface-container-lowest outline-none transition-all resize-none" id="reg-desc" placeholder="Especificaciones técnicas o detalles del repuesto/insumo..." rows="2"></textarea>
+  </div>
+</div>
+<div class="p-3 bg-surface-container-low rounded-lg flex items-center gap-2.5 text-secondary">
+  <span class="material-symbols-outlined text-[18px] text-primary">info</span>
+  <span class="font-label-sm text-label-sm">Nota: El stock físico no se edita directamente; se calcula mediante órdenes de compra y salidas del taller.</span>
+</div>
+<!-- BOTONES INFERIORES -->
+<div class="flex items-center justify-between pt-3 border-t-0">
+  <button class="px-4 py-2 rounded-lg font-label-md text-label-md text-secondary/40 bg-surface-container-low/40 cursor-not-allowed" disabled="" type="button">
+    Eliminar
+  </button>
+  <div class="flex items-center gap-2">
+    <button class="px-4 py-2 rounded-lg font-label-md text-label-md text-secondary hover:text-on-surface hover:bg-surface-container-low transition-colors" onclick="cerrarModalRegistrar()" type="button">
+      Cancelar
+    </button>
+    <button class="px-5 py-2 rounded-lg font-label-md text-label-md bg-primary hover:bg-primary-container text-on-primary font-medium shadow-sm transition-all" type="submit">
+      Guardar
+    </button>
+  </div>
+</div></form>
+</div>
+</div>
+<!-- ========================================== -->
+<!-- MODAL: DETALLES DEL MATERIAL               -->
+<!-- ========================================== -->
+<div class="fixed inset-0 z-50 bg-inverse-surface/40 backdrop-blur-sm flex items-center justify-center p-4 hidden" id="modal-detalles">
+<div class="bg-surface-container-lowest rounded-xl shadow-xl w-full max-w-lg overflow-hidden animate-in fade-in zoom-in-95 duration-150">
+<!-- CABECERA -->
+<div class="px-6 py-4 flex items-center justify-between bg-surface-container-low/40">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary text-[22px]">inventory_2</span>
+<h3 class="font-headline-md text-headline-md text-on-surface">Detalles del material</h3>
+</div>
+<button class="p-1 text-secondary hover:text-on-surface hover:bg-surface-container rounded-lg transition-colors" onclick="cerrarModalDetalles()">
+<span class="material-symbols-outlined text-[20px]">close</span>
+</button>
+</div>
+<!-- CONTENIDO SOLO LECTURA -->
+<div class="p-6 space-y-4"><!-- Bloque Principal -->
+<div class="flex items-center justify-between p-4 bg-surface-container-low rounded-xl">
+  <div>
+    <span class="font-mono text-body-sm font-semibold text-primary block" id="det-codigo">MAT-001</span>
+    <h4 class="font-headline-sm text-headline-sm text-on-surface mt-0.5" id="det-nombre">Pintura automotriz uretano azul</h4>
+  </div>
+  <span class="px-3 py-1 rounded-full font-label-sm text-label-sm font-medium bg-surface-container text-primary" id="det-clasificacion-badge">Original</span>
+</div>
+<!-- Grid de Información incluyendo Marca y Proveedor -->
+<div class="grid grid-cols-2 gap-3 text-body-sm font-body-sm">
+  <div class="p-3 rounded-lg bg-surface-container-low/50">
+    <span class="text-secondary block font-label-sm text-label-sm">Marca</span>
+    <span class="font-medium text-on-surface mt-1 block" id="det-marca">Sherwin-Williams</span>
+  </div>
+  <div class="p-3 rounded-lg bg-surface-container-low/50">
+    <span class="text-secondary block font-label-sm text-label-sm">Proveedor</span>
+    <span class="font-medium text-on-surface mt-1 block truncate" id="det-proveedor">Pinturas &amp; Acabados Industriales Perú E.I.R.L.</span>
+  </div>
+  <div class="p-3 rounded-lg bg-surface-container-low/50">
+    <span class="text-secondary block font-label-sm text-label-sm">Abastecimiento</span>
+    <span class="font-medium text-on-surface mt-1 block" id="det-tipo">En stock</span>
+  </div>
+  <div class="p-3 rounded-lg bg-surface-container-low/50">
+    <span class="text-secondary block font-label-sm text-label-sm">Unidad de Medida</span>
+    <span class="font-medium text-on-surface mt-1 block" id="det-unidad">Litro</span>
+  </div>
+  <div class="p-3 rounded-lg bg-surface-container-low/50">
+    <span class="text-secondary block font-label-sm text-label-sm">Precio de Compra</span>
+    <span class="font-medium text-on-surface mt-1 block font-mono" id="det-pcompra">S/ 48.00</span>
+  </div>
+  <div class="p-3 rounded-lg bg-surface-container-low/50">
+    <span class="text-secondary block font-label-sm text-label-sm">Precio de Venta</span>
+    <span class="font-medium text-on-surface mt-1 block font-mono text-primary font-semibold" id="det-pventa">S/ 72.00</span>
+  </div>
+</div>
+<!-- BLOQUE DE EXISTENCIAS / TELEMETRÍA DE STOCK -->
+<div class="p-4 bg-surface-container-low rounded-xl space-y-2">
+  <span class="font-label-sm text-label-sm uppercase tracking-wider text-secondary font-semibold">Balance de inventario</span>
+  <div class="grid grid-cols-3 gap-2 text-center pt-1">
+    <div class="bg-surface-container-lowest p-2.5 rounded-lg shadow-sm">
+      <span class="text-secondary font-label-sm text-label-sm block">Stock Físico</span>
+      <span class="font-headline-md text-headline-md text-on-surface font-semibold" id="det-stock">25</span>
+    </div>
+    <div class="bg-surface-container-lowest p-2.5 rounded-lg shadow-sm">
+      <span class="text-secondary font-label-sm text-label-sm block">Reservado</span>
+      <span class="font-headline-md text-headline-md text-secondary font-semibold" id="det-reservado">5</span>
+    </div>
+    <div class="bg-surface-container-lowest p-2.5 rounded-lg shadow-sm">
+      <span class="text-primary font-label-sm text-label-sm block font-medium">Disponible</span>
+      <span class="font-headline-md text-headline-md text-primary font-bold" id="det-disponible">20</span>
+    </div>
+  </div>
+</div>
+<div class="space-y-1">
+  <span class="text-secondary font-label-sm text-label-sm">Descripción</span>
+  <p class="text-on-surface font-body-sm text-body-sm bg-surface-container-low/40 p-3 rounded-lg" id="det-desc">Pintura poliuretánica bicapa formulada de alta resistencia y secado rápido para cabinas de acabado automotriz.</p>
+</div>
+<!-- BOTONES -->
+<div class="flex items-center justify-end gap-2 pt-3">
+  <button class="px-4 py-2 rounded-lg font-label-md text-label-md text-secondary hover:text-on-surface hover:bg-surface-container-low transition-colors" onclick="cerrarModalDetalles()" type="button">
+    Cerrar
+  </button>
+  <button class="flex items-center gap-1.5 px-4 py-2 bg-primary hover:bg-primary-container text-on-primary rounded-lg font-label-md text-label-md shadow-sm transition-colors" id="btn-detalles-editar" onclick="abrirEdicionDesdeDetalle()">
+    <span class="material-symbols-outlined text-[16px]">edit</span>
+    <span>Editar material</span>
+  </button>
+</div></div>
+</div>
+</div>
+<!-- ========================================== -->
+<!-- MODAL: EDITAR MATERIAL                     -->
+<!-- ========================================== -->
+<div class="fixed inset-0 z-50 bg-inverse-surface/40 backdrop-blur-sm flex items-center justify-center p-4 hidden" id="modal-editar">
+<div class="bg-surface-container-lowest rounded-xl shadow-xl w-full max-w-2xl overflow-hidden animate-in fade-in zoom-in-95 duration-150">
+<!-- CABECERA -->
+<div class="px-6 py-4 flex items-center justify-between bg-surface-container-low/40">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary text-[22px]">edit_note</span>
+<h3 class="font-headline-md text-headline-md text-on-surface">Editar material</h3>
+</div>
+<button class="p-1 text-secondary hover:text-on-surface hover:bg-surface-container rounded-lg transition-colors" onclick="cerrarModalEditar()">
+<span class="material-symbols-outlined text-[20px]">close</span>
+</button>
+</div>
+<!-- FORMULARIO DE EDICIÓN -->
+<form class="p-6 space-y-4" id="form-editar-material" onsubmit="guardarEdicionMaterial(event)"><input id="edit-id-original" type="hidden" value="MAT-002">
+<div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+  <!-- Código -->
+  <div class="space-y-1.5">
+    <label class="font-label-md text-label-md text-on-surface-variant font-medium">Código</label>
+    <input class="w-full h-10 px-3 text-on-surface font-body-md text-body-md rounded-lg bg-surface-container-low focus:bg-surface-container-lowest outline-none transition-all" id="edit-codigo" required="" type="text">
+  </div>
+  <!-- Nombre -->
+  <div class="space-y-1.5">
+    <label class="font-label-md text-label-md text-on-surface-variant font-medium">Nombre del material</label>
+    <input class="w-full h-10 px-3 text-on-surface font-body-md text-body-md rounded-lg bg-surface-container-low focus:bg-surface-container-lowest outline-none transition-all" id="edit-nombre" required="" type="text">
+  </div>
+  <!-- Clasificación -->
+  <div class="space-y-1.5">
+    <label class="font-label-md text-label-md text-on-surface-variant font-medium">Clasificación</label>
+    <select class="w-full h-10 px-3 text-on-surface font-body-md text-body-md rounded-lg bg-surface-container-low focus:bg-surface-container-lowest outline-none transition-all cursor-pointer" id="edit-clasificacion">
+      <option value="Original">Original</option>
+      <option value="Alternativo">Alternativo</option>
+      <option value="Segundo uso">Segundo uso</option>
+    </select>
+  </div>
+  <!-- Abastecimiento -->
+  <div class="space-y-1.5">
+    <label class="font-label-md text-label-md text-on-surface-variant font-medium">Tipo de abastecimiento</label>
+    <select class="w-full h-10 px-3 text-on-surface font-body-md text-body-md rounded-lg bg-surface-container-low focus:bg-surface-container-lowest outline-none transition-all cursor-pointer" id="edit-tipo">
+      <option value="En stock">En stock</option>
+      <option value="A pedido">A pedido</option>
+      <option value="Ambos">Ambos</option>
+    </select>
+  </div>
+  <!-- FILA NUEVA: Marca y Proveedor -->
+  <!-- Marca -->
+  <div class="space-y-1.5">
+    <label class="font-label-md text-label-md text-on-surface-variant font-medium">Marca (opcional)</label>
+    <input class="w-full h-10 px-3 text-on-surface font-body-md text-body-md rounded-lg bg-surface-container-low focus:bg-surface-container-lowest outline-none transition-all" id="edit-marca" placeholder="Ej. 3M, Bosch, Sherwin-Williams" type="text">
+  </div>
+  <!-- Proveedor (Desplegable interactivo con buscador y dropdown) -->
+  <div class="space-y-1.5 relative" id="edit-proveedor-container">
+    <label class="font-label-md text-label-md text-on-surface-variant font-medium">Proveedor (opcional)</label>
+    <div class="relative">
+      <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-[18px] text-secondary">search</span>
+      <input class="w-full h-10 pl-9 pr-8 text-on-surface font-body-md text-body-md rounded-lg bg-surface-container-low focus:bg-surface-container-lowest outline-none transition-all placeholder:text-secondary/70" id="edit-proveedor-input" onfocus="mostrarDropdownProveedor('edit')" oninput="filtrarProveedoresDropdown('edit')" placeholder="Buscar o seleccionar proveedor..." type="text" autocomplete="off">
+      <span class="material-symbols-outlined absolute right-2.5 top-1/2 -translate-y-1/2 text-[18px] text-secondary cursor-pointer pointer-events-none">expand_more</span>
+      <input id="edit-proveedor-id" type="hidden" value="">
+    </div>
+    <div class="absolute left-0 right-0 top-full mt-1 bg-surface-container-lowest border border-outline-variant/30 rounded-lg shadow-xl max-h-48 overflow-y-auto z-50 hidden" id="edit-proveedor-dropdown">
+      <!-- Opciones renderizadas dinámicamente -->
+    </div>
+  </div>
+  <!-- Unidad de medida -->
+  <div class="space-y-1.5">
+    <label class="font-label-md text-label-md text-on-surface-variant font-medium">Unidad de medida</label>
+    <select class="w-full h-10 px-3 text-on-surface font-body-md text-body-md rounded-lg bg-surface-container-low focus:bg-surface-container-lowest outline-none transition-all cursor-pointer" id="edit-unidad">
+      <option value="Unidad">Unidad</option>
+      <option value="Litro">Litro</option>
+      <option value="Kilogramo">Kilogramo</option>
+      <option value="Metro">Metro</option>
+      <option value="Juego">Juego</option>
+    </select>
+  </div>
+  <!-- Precios y Margen de ganancia en 3 columnas -->
+  <div class="grid grid-cols-3 gap-2">
+    <div class="space-y-1.5">
+      <label class="font-label-md text-label-md text-on-surface-variant font-medium truncate block">P. Compra</label>
+      <input class="w-full h-10 px-2.5 text-on-surface font-body-md text-body-md rounded-lg bg-surface-container-low focus:bg-surface-container-lowest outline-none transition-all" id="edit-pcompra" oninput="recalcularPrecioVenta('edit')" type="text">
+    </div>
+    <div class="space-y-1.5">
+      <label class="font-label-md text-label-md text-on-surface-variant font-medium truncate block">Margen</label>
+      <select class="w-full h-10 px-2 text-on-surface font-body-md text-body-md rounded-lg bg-surface-container-low focus:bg-surface-container-lowest outline-none transition-all cursor-pointer text-center" id="edit-margen" onchange="recalcularPrecioVenta('edit')">
+        <option value="10">10%</option>
+        <option value="15">15%</option>
+        <option value="20">20%</option>
+        <option value="25">25%</option>
+        <option value="30">30%</option>
+        <option value="35">35%</option>
+        <option value="40">40%</option>
+        <option value="50">50%</option>
+        <option value="60">60%</option>
+        <option value="70">70%</option>
+        <option value="80">80%</option>
+        <option value="90">90%</option>
+        <option value="100">100%</option>
+      </select>
+    </div>
+    <div class="space-y-1.5">
+      <label class="font-label-md text-label-md text-on-surface-variant font-medium truncate block">P. Venta</label>
+      <input class="w-full h-10 px-2.5 text-on-surface font-body-md text-body-md rounded-lg bg-surface-container-low focus:bg-surface-container-lowest outline-none transition-all font-semibold text-primary" id="edit-pventa" type="text">
+    </div>
+  </div>
+  <!-- Descripción -->
+  <div class="md:col-span-2 space-y-1.5">
+    <label class="font-label-md text-label-md text-on-surface-variant font-medium">Descripción</label>
+    <textarea class="w-full p-3 text-on-surface font-body-md text-body-md rounded-lg bg-surface-container-low focus:bg-surface-container-lowest outline-none transition-all resize-none" id="edit-desc" rows="2"></textarea>
+  </div>
+</div>
+<div class="p-3 bg-surface-container-low rounded-lg flex items-center justify-between text-secondary">
+  <div class="flex items-center gap-2">
+    <span class="material-symbols-outlined text-[18px] text-primary">lock</span>
+    <span class="font-label-sm text-label-sm">Existencias actuales: Físico (<span class="font-semibold text-on-surface" id="edit-stock-preview">14</span>) · Reservado (<span class="font-semibold text-on-surface" id="edit-reservado-preview">2</span>)</span>
+  </div>
+  <span class="font-label-sm text-label-sm text-primary font-semibold">Sin alteración manual</span>
+</div>
+<!-- BOTONES -->
+<div class="flex items-center justify-between pt-3">
+  <button class="px-4 py-2 rounded-lg font-label-md text-label-md text-error hover:bg-error-container/40 transition-colors flex items-center gap-1" onclick="eliminarDesdeEdicion()" type="button">
+    <span class="material-symbols-outlined text-[16px]">delete</span>
+    <span>Eliminar</span>
+  </button>
+  <div class="flex items-center gap-2">
+    <button class="px-4 py-2 rounded-lg font-label-md text-label-md text-secondary hover:text-on-surface hover:bg-surface-container-low transition-colors" onclick="cerrarModalEditar()" type="button">
+      Cancelar
+    </button>
+    <button class="px-5 py-2 rounded-lg font-label-md text-label-md bg-primary hover:bg-primary-container text-on-primary font-medium shadow-sm transition-all" type="submit">
+      Guardar cambios
+    </button>
+  </div>
+</div></form>
+</div>
+</div>
+<!-- ========================================== -->
+<!-- MODAL: CONFIRMACIÓN DE ELIMINACIÓN         -->
+<!-- ========================================== -->
+<div class="fixed inset-0 z-50 hidden bg-inverse-surface/40 backdrop-blur-sm flex items-center justify-center p-4" id="modal-eliminar">
+<div class="bg-surface-container-lowest rounded-xl shadow-xl w-full max-w-md p-6 space-y-4 animate-in fade-in zoom-in-95 duration-150">
+<div class="w-12 h-12 rounded-full bg-error-container text-error flex items-center justify-center">
+<span class="material-symbols-outlined text-[24px]">warning</span>
+</div>
+<div>
+<h3 class="font-headline-md text-headline-md text-on-surface">¿Eliminar material?</h3>
+<p class="font-body-md text-body-md text-secondary mt-1">
+          Estás a punto de deshabilitar el registro <span class="font-semibold text-on-surface" id="eliminar-codigo-label"></span>. Los movimientos pasados se conservarán en el historial operativo del taller.
+        </p>
+</div>
+<div class="flex items-center justify-end gap-2 pt-2">
+<button class="px-4 py-2 rounded-lg font-label-md text-label-md text-secondary hover:text-on-surface hover:bg-surface-container-low transition-colors" onclick="cerrarModalEliminar()">
+          Cancelar
+        </button>
+<button class="px-4 py-2 rounded-lg font-label-md text-label-md bg-error hover:bg-on-error-container text-on-error font-medium shadow-sm transition-colors" id="btn-confirmar-eliminar-accion">
+          Eliminar
+        </button>
+</div>
+</div>
+</div>
+<!-- ========================================== -->
+<!-- TOAST DE NOTIFICACIÓN FLOTANTE             -->
+<!-- ========================================== -->
+<div class="fixed bottom-6 right-6 z-50 hidden transform transition-all duration-300 translate-y-2 opacity-0" id="toast-notificacion">
+<div class="bg-inverse-surface text-inverse-on-surface px-4 py-3 rounded-lg shadow-xl flex items-center gap-3">
+<span class="material-symbols-outlined text-[20px] text-tertiary-fixed-dim" id="toast-icono">check_circle</span>
+<span class="font-label-lg text-label-lg font-medium" id="toast-mensaje">Operación realizada con éxito</span>
+</div>
+</div>
+<!-- ========================================== -->
+<!-- LÓGICA JAVASCRIPT INTEGRADA               -->
+<!-- ========================================== -->
+<script>
+    // BASE DE DATOS LOCAL DE MATERIALES
+    const baseMateriales = {
+      "MAT-001": {
+        codigo: "MAT-001",
+        nombre: "Pintura automotriz uretano azul",
+        clasificacion: "Original",
+        tipo: "En stock",
+        unidad: "Litro",
+        pcompra: "S/ 48.00",
+        pventa: "S/ 72.00",
+        stock: 25,
+        reservado: 5,
+        disponible: 20,
+        desc: "Pintura poliuretánica bicapa formulada de alta resistencia y secado rápido para cabinas de acabado automotriz."
+      },
+      "MAT-002": {
+        codigo: "MAT-002",
+        nombre: "Masilla poliéster ultraligera",
+        clasificacion: "Alternativo",
+        tipo: "En stock",
+        unidad: "Kilogramo",
+        pcompra: "S/ 32.00",
+        pventa: "S/ 52.00",
+        stock: 14,
+        reservado: 2,
+        disponible: 12,
+        desc: "Masilla de relleno suave de excelente adherencia sobre láminas metálicas y fácil lijado en seco."
+      },
+      "REP-104": {
+        codigo: "REP-104",
+        nombre: "Filtro de aceite sintético",
+        clasificacion: "Original",
+        tipo: "Ambos",
+        unidad: "Unidad",
+        pcompra: "S/ 28.00",
+        pventa: "S/ 45.00",
+        stock: 8,
+        reservado: 0,
+        disponible: 8,
+        desc: "Elemento filtrante de microfibras sintéticas para motores a gasolina y diésel ligero."
+      },
+      "REP-210": {
+        codigo: "REP-210",
+        nombre: "Pastillas de freno delanteras",
+        clasificacion: "Segundo uso",
+        tipo: "A pedido",
+        unidad: "Juego",
+        pcompra: "S/ 85.00",
+        pventa: "S/ 130.00",
+        stock: 30,
+        reservado: 4,
+        disponible: 26,
+        desc: "Pastillas cerámicas con bajo desprendimiento de polvo y coeficiente de fricción reforzado."
+      },
+      "MAT-005": {
+        codigo: "MAT-005",
+        nombre: "Barniz transparente poliuretano",
+        clasificacion: "Original",
+        tipo: "En stock",
+        unidad: "Litro",
+        pcompra: "S/ 55.00",
+        pventa: "S/ 85.00",
+        stock: 18,
+        reservado: 3,
+        disponible: 15,
+        desc: "Clear coat de alto brillo con protección UV prolongada para acabados exigentes."
+      },
+      "REP-312": {
+        codigo: "REP-312",
+        nombre: "Bujías de encendido Iridium",
+        clasificacion: "Alternativo",
+        tipo: "En stock",
+        unidad: "Juego",
+        pcompra: "S/ 60.00",
+        pventa: "S/ 98.00",
+        stock: 40,
+        reservado: 8,
+        disponible: 32,
+        desc: "Punta de iridio con electrodo de platino para ignición óptima y larga vida útil."
+      },
+      "MAT-007": {
+        codigo: "MAT-007",
+        nombre: "Thinner acrílico extra",
+        clasificacion: "Original",
+        tipo: "Ambos",
+        unidad: "Litro",
+        pcompra: "S/ 18.00",
+        pventa: "S/ 30.00",
+        stock: 16,
+        reservado: 1,
+        disponible: 15,
+        desc: "Disolvente de grado profesional para primers, masillas y barnices de acabado automotriz."
+      }
+    };
+
+    let materialSeleccionadoActual = null;
+
+    // CONMUTACIÓN DE PESTAÑAS FLUIDA
+    function cambiarPestana(pestana) {
+      const btnMat = document.getElementById('tab-btn-materiales');
+      const btnMov = document.getElementById('tab-btn-movimientos');
+      const vistaMat = document.getElementById('vista-materiales');
+      const vistaMov = document.getElementById('vista-movimientos');
+      const btnRegWrapper = document.getElementById('btn-registrar-wrapper');
+
+      if (pestana === 'materiales') {
+        btnMat.className = "flex items-center gap-2 px-5 py-2 rounded-lg font-label-lg text-label-lg bg-surface-container-lowest text-primary shadow-sm font-semibold transition-all";
+        btnMov.className = "flex items-center gap-2 px-5 py-2 rounded-lg font-label-lg text-label-lg text-secondary hover:text-on-surface transition-all";
+        vistaMat.classList.remove('hidden');
+        vistaMov.classList.add('hidden');
+        btnRegWrapper.classList.remove('hidden');
+      } else {
+        btnMov.className = "flex items-center gap-2 px-5 py-2 rounded-lg font-label-lg text-label-lg bg-surface-container-lowest text-primary shadow-sm font-semibold transition-all";
+        btnMat.className = "flex items-center gap-2 px-5 py-2 rounded-lg font-label-lg text-label-lg text-secondary hover:text-on-surface transition-all";
+        vistaMov.classList.remove('hidden');
+        vistaMat.classList.add('hidden');
+        btnRegWrapper.classList.add('hidden');
+      }
+    }
+
+    // BÚSQUEDA Y FILTRADO EN MATERIALES
+    function verificarEnterMaterial(e) {
+      if (e.key === 'Enter') {
+        buscarMateriales();
+      }
+      if (e.target.value.trim() === '') {
+        buscarMateriales();
+      }
+    }
+
+    function buscarMateriales() {
+      const query = document.getElementById('input-buscar-material').value.toLowerCase().trim();
+      const filas = document.querySelectorAll('#tbody-materiales tr');
+      let visibles = 0;
+
+      filas.forEach(fila => {
+        const codigo = fila.querySelector('td:nth-child(1)').textContent.toLowerCase();
+        const nombre = fila.querySelector('td:nth-child(2)').textContent.toLowerCase();
+        if (codigo.includes(query) || nombre.includes(query)) {
+          fila.style.display = '';
+          visibles++;
+        } else {
+          fila.style.display = 'none';
+        }
+      });
+
+      const sinResultados = document.getElementById('sin-resultados-materiales');
+      const labelConteo = document.getElementById('label-info-conteo');
+      const badgeTotal = document.getElementById('badge-total-materiales');
+
+      if (visibles === 0) {
+        sinResultados.classList.remove('hidden');
+      } else {
+        sinResultados.classList.add('hidden');
+      }
+
+      labelConteo.textContent = `Mostrando ${visibles} de ${filas.length} materiales registrados`;
+      badgeTotal.textContent = `${visibles} registros`;
+    }
+
+    function limpiarFiltroMateriales() {
+      document.getElementById('input-buscar-material').value = '';
+      buscarMateriales();
+    }
+
+    // FILTROS EN MOVIMIENTOS
+    function filtrarMovimientos() {
+      const q = document.getElementById('input-buscar-movimiento').value.toLowerCase().trim();
+      const tipo = document.getElementById('select-tipo-movimiento').value;
+      const filas = document.querySelectorAll('#tbody-movimientos tr');
+      let visibles = 0;
+
+      filas.forEach(fila => {
+        const filaTipo = fila.getAttribute('data-tipo');
+        const texto = fila.textContent.toLowerCase();
+
+        const coincideTexto = texto.includes(q);
+        const coincideTipo = tipo === '' || filaTipo === tipo;
+
+        if (coincideTexto && coincideTipo) {
+          fila.style.display = '';
+          visibles++;
+        } else {
+          fila.style.display = 'none';
+        }
+      });
+
+      const vacio = document.getElementById('sin-resultados-movimientos');
+      if (visibles === 0) {
+        vacio.classList.remove('hidden');
+      } else {
+        vacio.classList.add('hidden');
+      }
+    }
+
+    // MODAL REGISTRAR
+    function abrirModalRegistrar() {
+      document.getElementById('form-registrar-material').reset();
+      document.getElementById('modal-registrar').classList.remove('hidden');
+    }
+
+    function cerrarModalRegistrar() {
+      document.getElementById('modal-registrar').classList.add('hidden');
+    }
+
+    function guardarNuevoMaterial(e) {
+      e.preventDefault();
+      const codigo = document.getElementById('reg-codigo').value.trim().toUpperCase();
+      const nombre = document.getElementById('reg-nombre').value.trim();
+      const clasificacion = document.getElementById('reg-clasificacion').value;
+      const tipo = document.getElementById('reg-tipo').value;
+      const unidad = document.getElementById('reg-unidad').value;
+      const pcompra = document.getElementById('reg-pcompra').value.trim() || 'S/ 0.00';
+      const pventa = document.getElementById('reg-pventa').value.trim() || 'S/ 0.00';
+      const desc = document.getElementById('reg-desc').value.trim();
+
+      // Guardar en objeto base
+      baseMateriales[codigo] = {
+        codigo,
+        nombre,
+        clasificacion,
+        tipo,
+        unidad,
+        pcompra,
+        pventa,
+        stock: 0,
+        reservado: 0,
+        disponible: 0,
+        desc: desc || "Sin descripción registrada."
+      };
+
+      // Crear y añadir fila a la tabla
+      const tbody = document.getElementById('tbody-materiales');
+      const tr = document.createElement('tr');
+      tr.className = "hover:bg-surface-container-low/60 transition-colors h-14";
+      tr.setAttribute('data-id', codigo);
+
+      let badgeClasif = 'bg-surface-container text-primary';
+      if (clasificacion === 'Alternativo') badgeClasif = 'bg-secondary-container text-on-secondary-container';
+      if (clasificacion === 'Segundo uso') badgeClasif = 'bg-surface-variant text-on-surface-variant';
+
+      tr.innerHTML = `
+        <td class="px-4 py-3 font-semibold text-primary font-mono text-body-sm">${codigo}</td>
+        <td class="px-4 py-3 font-medium text-on-surface">${nombre}</td>
+        <td class="px-4 py-3">
+          <span class="inline-flex items-center px-2.5 py-0.5 rounded-full font-label-sm text-label-sm ${badgeClasif} font-medium">${clasificacion}</span>
+        </td>
+        <td class="px-4 py-3 text-secondary text-body-sm">${tipo}</td>
+        <td class="px-4 py-3 text-right font-semibold text-on-surface">0</td>
+        <td class="px-4 py-3 text-right text-secondary">0</td>
+        <td class="px-4 py-3 text-right font-semibold text-primary">0</td>
+        <td class="px-4 py-3">
+          <div class="flex items-center justify-center gap-1 text-secondary">
+            <button title="Ver detalles" onclick="verDetallesMaterial('${codigo}')" class="p-1.5 hover:text-primary hover:bg-surface-container rounded-lg transition-colors">
+              <span class="material-symbols-outlined text-[18px]">visibility</span>
+            </button>
+            <button title="Editar" onclick="editarMaterial('${codigo}')" class="p-1.5 hover:text-primary hover:bg-surface-container rounded-lg transition-colors">
+              <span class="material-symbols-outlined text-[18px]">edit</span>
+            </button>
+            <button title="Eliminar" onclick="confirmarEliminarMaterial('${codigo}')" class="p-1.5 hover:text-error hover:bg-error-container/40 rounded-lg transition-colors">
+              <span class="material-symbols-outlined text-[18px]">delete</span>
+            </button>
+          </div>
+        </td>
+      `;
+
+      tbody.prepend(tr);
+      cerrarModalRegistrar();
+      mostrarToast(`Material ${codigo} registrado correctamente.`);
+      buscarMateriales();
+    }
+
+    // MODAL DETALLES
+    function verDetallesMaterial(codigo) {
+      const m = baseMateriales[codigo];
+      if (!m) return;
+      materialSeleccionadoActual = codigo;
+
+      document.getElementById('det-codigo').textContent = m.codigo;
+      document.getElementById('det-nombre').textContent = m.nombre;
+      document.getElementById('det-tipo').textContent = m.tipo;
+      document.getElementById('det-unidad').textContent = m.unidad;
+      document.getElementById('det-pcompra').textContent = m.pcompra;
+      document.getElementById('det-pventa').textContent = m.pventa;
+      document.getElementById('det-stock').textContent = m.stock;
+      document.getElementById('det-reservado').textContent = m.reservado;
+      document.getElementById('det-disponible').textContent = m.disponible;
+      document.getElementById('det-desc').textContent = m.desc;
+
+      const badge = document.getElementById('det-clasificacion-badge');
+      badge.textContent = m.clasificacion;
+      badge.className = "px-3 py-1 rounded-full font-label-sm text-label-sm font-medium ";
+      if (m.clasificacion === 'Original') badge.className += "bg-surface-container text-primary";
+      else if (m.clasificacion === 'Alternativo') badge.className += "bg-secondary-container text-on-secondary-container";
+      else badge.className += "bg-surface-variant text-on-surface-variant";
+
+      document.getElementById('modal-detalles').classList.remove('hidden');
+    }
+
+    function cerrarModalDetalles() {
+      document.getElementById('modal-detalles').classList.add('hidden');
+    }
+
+    function abrirEdicionDesdeDetalle() {
+      cerrarModalDetalles();
+      if (materialSeleccionadoActual) {
+        editarMaterial(materialSeleccionadoActual);
+      }
+    }
+
+    // MODAL EDITAR
+    function editarMaterial(codigo) {
+      const m = baseMateriales[codigo];
+      if (!m) return;
+      materialSeleccionadoActual = codigo;
+
+      document.getElementById('edit-id-original').value = codigo;
+      document.getElementById('edit-codigo').value = m.codigo;
+      document.getElementById('edit-nombre').value = m.nombre;
+      document.getElementById('edit-clasificacion').value = m.clasificacion;
+      document.getElementById('edit-tipo').value = m.tipo;
+      document.getElementById('edit-unidad').value = m.unidad;
+      document.getElementById('edit-pcompra').value = m.pcompra;
+      document.getElementById('edit-pventa').value = m.pventa;
+      document.getElementById('edit-desc').value = m.desc;
+      document.getElementById('edit-stock-preview').textContent = m.stock;
+      document.getElementById('edit-reservado-preview').textContent = m.reservado;
+
+      document.getElementById('modal-editar').classList.remove('hidden');
+    }
+
+    function cerrarModalEditar() {
+      document.getElementById('modal-editar').classList.add('hidden');
+    }
+
+    function guardarEdicionMaterial(e) {
+      e.preventDefault();
+      const idOriginal = document.getElementById('edit-id-original').value;
+      const m = baseMateriales[idOriginal];
+      if (!m) return;
+
+      m.codigo = document.getElementById('edit-codigo').value.trim().toUpperCase();
+      m.nombre = document.getElementById('edit-nombre').value.trim();
+      m.clasificacion = document.getElementById('edit-clasificacion').value;
+      m.tipo = document.getElementById('edit-tipo').value;
+      m.unidad = document.getElementById('edit-unidad').value;
+      m.pcompra = document.getElementById('edit-pcompra').value.trim();
+      m.pventa = document.getElementById('edit-pventa').value.trim();
+      m.desc = document.getElementById('edit-desc').value.trim();
+
+      // Actualizar fila visualmente
+      const fila = document.querySelector(`#tbody-materiales tr[data-id="${idOriginal}"]`);
+      if (fila) {
+        fila.setAttribute('data-id', m.codigo);
+        fila.querySelector('td:nth-child(1)').textContent = m.codigo;
+        fila.querySelector('td:nth-child(2)').textContent = m.nombre;
+
+        let badgeClasif = 'bg-surface-container text-primary';
+        if (m.clasificacion === 'Alternativo') badgeClasif = 'bg-secondary-container text-on-secondary-container';
+        if (m.clasificacion === 'Segundo uso') badgeClasif = 'bg-surface-variant text-on-surface-variant';
+        fila.querySelector('td:nth-child(3)').innerHTML = `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full font-label-sm text-label-sm ${badgeClasif} font-medium">${m.clasificacion}</span>`;
+        fila.querySelector('td:nth-child(4)').textContent = m.tipo;
+      }
+
+      cerrarModalEditar();
+      mostrarToast(`Cambios de ${m.codigo} guardados con éxito.`);
+    }
+
+    function eliminarDesdeEdicion() {
+      const idOriginal = document.getElementById('edit-id-original').value;
+      cerrarModalEditar();
+      confirmarEliminarMaterial(idOriginal);
+    }
+
+    // MODAL ELIMINAR
+    function confirmarEliminarMaterial(codigo) {
+      materialSeleccionadoActual = codigo;
+      document.getElementById('eliminar-codigo-label').textContent = `"${codigo}"`;
+      document.getElementById('btn-confirmar-eliminar-accion').onclick = function() {
+        ejecutarEliminar(codigo);
+      };
+      document.getElementById('modal-eliminar').classList.remove('hidden');
+    }
+
+    function cerrarModalEliminar() {
+      document.getElementById('modal-eliminar').classList.add('hidden');
+    }
+
+    function ejecutarEliminar(codigo) {
+      delete baseMateriales[codigo];
+      const fila = document.querySelector(`#tbody-materiales tr[data-id="${codigo}"]`);
+      if (fila) {
+        fila.remove();
+      }
+      cerrarModalEliminar();
+      buscarMateriales();
+      mostrarToast(`Material ${codigo} retirado del inventario activo.`);
+    }
+
+    // TOAST NOTIFIER
+    function mostrarToast(mensaje) {
+      const toast = document.getElementById('toast-notificacion');
+      const texto = document.getElementById('toast-mensaje');
+      texto.textContent = mensaje;
+      toast.classList.remove('hidden');
+      setTimeout(() => {
+        toast.classList.remove('translate-y-2', 'opacity-0');
+      }, 20);
+
+      setTimeout(() => {
+        toast.classList.add('translate-y-2', 'opacity-0');
+        setTimeout(() => {
+          toast.classList.add('hidden');
+        }, 300);
+      }, 3200);
+    }
+  </script>
+</div></main></div>
+
+
+
+
+</body></html>

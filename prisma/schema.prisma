@@ -1,0 +1,531 @@
+// TallerPro — esquema de datos
+// Motor: PostgreSQL. Nombres de tablas/columnas en snake_case (español), modelos Prisma en PascalCase.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ─────────────────────────────────────────────────────────────
+// Catálogos / enums
+// ─────────────────────────────────────────────────────────────
+
+enum Rol {
+  ADMINISTRADOR
+  JEFE_TALLER
+  ASESOR
+  ALMACENERO
+  TECNICO
+}
+
+enum TipoDocumentoCliente {
+  DNI
+  RUC
+  CE
+  PASAPORTE
+}
+
+enum TipoDocumentoPersonal {
+  DNI
+  CE
+  PTP
+}
+
+enum EstadoBahia {
+  DISPONIBLE
+  OCUPADA
+  EN_MANTENIMIENTO
+}
+
+enum EstadoCotizacion {
+  BORRADOR
+  AUTORIZADA
+  RECHAZADA
+  CONVERTIDA_A_OT
+}
+
+enum EstadoOrden {
+  EN_PROCESO
+  EN_ESPERA
+  FINALIZADA
+  ENTREGADA
+  ANULADA
+}
+
+enum ModalidadPago {
+  PLANILLA
+  DESTAJO
+  MIXTO
+}
+
+enum EstadoAsistencia {
+  SIN_REGISTRAR
+  PRESENTE
+  AUSENTE
+  PERMISO
+}
+
+enum CategoriaGasto {
+  PAGO_PERSONAL_DESTAJO
+  PLANILLA
+  COMPRA_REPUESTOS
+  SERVICIOS_BASICOS
+  ALQUILER
+  HERRAMIENTAS
+  TRANSPORTE
+  MANTENIMIENTO
+  OTROS
+}
+
+enum TipoGasto {
+  FIJO
+  VARIABLE
+}
+
+enum MedioPago {
+  TRANSFERENCIA_BANCARIA
+  EFECTIVO
+  YAPE_PLIN
+  TARJETA_DEBITO_CREDITO
+}
+
+enum EstadoGasto {
+  PAGADO
+  PENDIENTE
+}
+
+enum TipoDetalle {
+  SERVICIO
+  REPUESTO
+}
+
+enum TipoItem {
+  MATERIAL
+  REPUESTO
+  HERRAMIENTA
+}
+
+enum ClasificacionItem {
+  ORIGINAL
+  ALTERNATIVO
+  SEGUNDO_USO
+}
+
+enum AbastecimientoItem {
+  EN_STOCK
+  A_PEDIDO
+  AMBOS
+}
+
+enum TipoMovimiento {
+  ENTRADA
+  SALIDA_CONSUMO
+  DEVOLUCION
+  AJUSTE
+}
+
+// ─────────────────────────────────────────────────────────────
+// 2.1 usuarios
+// ─────────────────────────────────────────────────────────────
+
+model Usuario {
+  id             String   @id @default(uuid()) @db.Uuid
+  nombreCompleto String   @map("nombre_completo") @db.VarChar(150)
+  email          String   @unique @db.VarChar(120)
+  passwordHash   String   @map("password_hash") @db.VarChar(255)
+  rol            Rol      @default(ASESOR)
+  telefono       String?  @db.VarChar(25)
+  activo         Boolean  @default(true)
+  createdAt      DateTime @default(now()) @map("created_at")
+  updatedAt      DateTime @updatedAt @map("updated_at")
+
+  movimientosAlmacen MovimientoAlmacen[]
+
+  @@map("usuarios")
+}
+
+// ─────────────────────────────────────────────────────────────
+// 2.2 clientes
+// ─────────────────────────────────────────────────────────────
+
+model Cliente {
+  id                String               @id @default(uuid()) @db.Uuid
+  tipoDocumento     TipoDocumentoCliente @map("tipo_documento")
+  numeroDocumento   String               @unique @map("numero_documento") @db.VarChar(20)
+  nombreRazonSocial String               @map("nombre_razon_social") @db.VarChar(200)
+  telefono          String               @db.VarChar(25)
+  email             String?              @db.VarChar(120)
+  direccion         String?              @db.VarChar(250)
+  aseguradoraConvenio String?            @map("aseguradora_convenio") @db.VarChar(100)
+  createdAt         DateTime             @default(now()) @map("created_at")
+
+  vehiculos     Vehiculo[]
+  cotizaciones  Cotizacion[]
+  ordenes       OrdenTrabajo[]
+
+  @@index([numeroDocumento])
+  @@map("clientes")
+}
+
+// ─────────────────────────────────────────────────────────────
+// 2.3 vehiculos
+// ─────────────────────────────────────────────────────────────
+
+model Vehiculo {
+  id              String   @id @default(uuid()) @db.Uuid
+  clienteId       String   @map("cliente_id") @db.Uuid
+  placa           String   @unique @db.VarChar(10)
+  marca           String   @db.VarChar(50)
+  modelo          String   @db.VarChar(50)
+  anioFabricacion Int      @map("anio_fabricacion") @db.SmallInt
+  color           String   @db.VarChar(40)
+  vinChasis       String?  @map("vin_chasis") @db.VarChar(30)
+  kilometrajeActual Int?   @map("kilometraje_actual")
+  createdAt       DateTime @default(now()) @map("created_at")
+
+  cliente      Cliente       @relation(fields: [clienteId], references: [id], onDelete: Restrict)
+  cotizaciones Cotizacion[]
+  ordenes      OrdenTrabajo[]
+
+  @@index([placa])
+  @@index([clienteId])
+  @@map("vehiculos")
+}
+
+// ─────────────────────────────────────────────────────────────
+// 2.4 bahias_trabajo
+// ─────────────────────────────────────────────────────────────
+
+model BahiaTrabajo {
+  id          Int          @id @default(autoincrement())
+  codigo      String       @unique @db.VarChar(10)
+  nombre      String       @db.VarChar(100)
+  especialidad String      @db.VarChar(80)
+  estado      EstadoBahia  @default(DISPONIBLE)
+
+  ordenes OrdenTrabajo[]
+
+  @@map("bahias_trabajo")
+}
+
+// ─────────────────────────────────────────────────────────────
+// 2.5 cotizaciones (+ detalle, extensión necesaria para líneas)
+// ─────────────────────────────────────────────────────────────
+
+model Cotizacion {
+  id            String           @id @default(uuid()) @db.Uuid
+  codigo        String           @unique @db.VarChar(20)
+  clienteId     String           @map("cliente_id") @db.Uuid
+  vehiculoId    String           @map("vehiculo_id") @db.Uuid
+  fechaEmision  DateTime         @default(now()) @map("fecha_emision")
+  fechaVigencia DateTime         @map("fecha_vigencia") @db.Date
+  subtotal      Decimal          @db.Decimal(12, 2)
+  igv           Decimal          @db.Decimal(12, 2)
+  total         Decimal          @db.Decimal(12, 2)
+  estado        EstadoCotizacion @default(BORRADOR)
+  notas         String?          @db.Text
+
+  cliente   Cliente             @relation(fields: [clienteId], references: [id], onDelete: Restrict)
+  vehiculo  Vehiculo            @relation(fields: [vehiculoId], references: [id], onDelete: Restrict)
+  detalles  CotizacionDetalle[]
+  orden     OrdenTrabajo?
+
+  @@index([estado])
+  @@map("cotizaciones")
+}
+
+model CotizacionDetalle {
+  id             Int         @id @default(autoincrement())
+  cotizacionId   String      @map("cotizacion_id") @db.Uuid
+  tipo           TipoDetalle
+  servicioId     String?     @map("servicio_id") @db.Uuid
+  itemId         String?     @map("item_id") @db.Uuid
+  descripcion    String      @db.VarChar(200)
+  cantidad       Int         @default(1)
+  precioUnitario Decimal     @map("precio_unitario") @db.Decimal(12, 2)
+  subtotal       Decimal     @db.Decimal(12, 2)
+
+  cotizacion Cotizacion        @relation(fields: [cotizacionId], references: [id], onDelete: Cascade)
+  servicio   ServicioCatalogo? @relation(fields: [servicioId], references: [id], onDelete: SetNull)
+  item       AlmacenInventario? @relation(fields: [itemId], references: [id], onDelete: SetNull)
+
+  @@map("cotizacion_detalle")
+}
+
+// ─────────────────────────────────────────────────────────────
+// 2.6 ordenes_trabajo
+// ─────────────────────────────────────────────────────────────
+
+model OrdenTrabajo {
+  id                   String      @id @default(uuid()) @db.Uuid
+  numeroOt             String      @unique @map("numero_ot") @db.VarChar(20)
+  cotizacionId         String?     @unique @map("cotizacion_id") @db.Uuid
+  clienteId            String      @map("cliente_id") @db.Uuid
+  vehiculoId           String      @map("vehiculo_id") @db.Uuid
+  bahiaId              Int?        @map("bahia_id")
+  fechaIngreso         DateTime    @default(now()) @map("fecha_ingreso")
+  fechaEntregaEstimada DateTime    @map("fecha_entrega_estimada")
+  fechaEntregaReal     DateTime?   @map("fecha_entrega_real")
+  estado               EstadoOrden @default(EN_PROCESO)
+  subtotal             Decimal     @db.Decimal(12, 2)
+  igv                  Decimal     @db.Decimal(12, 2)
+  total                Decimal     @db.Decimal(12, 2)
+  montoAdelanto        Decimal     @default(0) @map("monto_adelanto") @db.Decimal(12, 2)
+  saldoPendiente       Decimal     @map("saldo_pendiente") @db.Decimal(12, 2)
+  observaciones        String?     @db.Text
+  createdAt            DateTime    @default(now()) @map("created_at")
+  updatedAt            DateTime    @updatedAt @map("updated_at")
+
+  cotizacion       Cotizacion?           @relation(fields: [cotizacionId], references: [id], onDelete: SetNull)
+  cliente          Cliente               @relation(fields: [clienteId], references: [id], onDelete: Restrict)
+  vehiculo         Vehiculo              @relation(fields: [vehiculoId], references: [id], onDelete: Restrict)
+  bahia            BahiaTrabajo?         @relation(fields: [bahiaId], references: [id], onDelete: SetNull)
+  detallesServicios OrdenDetalleServicio[]
+  detallesItems    OrdenDetalleItem[]
+  gastos           GastoSalida[]
+
+  @@index([estado])
+  @@index([fechaIngreso])
+  @@index([clienteId])
+  @@map("ordenes_trabajo")
+}
+
+// ─────────────────────────────────────────────────────────────
+// 2.7 personal
+// ─────────────────────────────────────────────────────────────
+
+model Personal {
+  id               String             @id @default(uuid()) @db.Uuid
+  tipoDocumento    TipoDocumentoPersonal @default(DNI) @map("tipo_documento")
+  numeroDocumento  String             @unique @map("numero_documento") @db.VarChar(15)
+  nombres          String             @db.VarChar(100)
+  apellidos        String             @db.VarChar(100)
+  cargo            String             @db.VarChar(80)
+  telefono         String             @db.VarChar(25)
+  fechaNacimiento  DateTime           @map("fecha_nacimiento") @db.Date
+  direccion        String?            @db.VarChar(250)
+  modalidadPago    ModalidadPago      @default(DESTAJO) @map("modalidad_pago")
+  activo           Boolean            @default(true)
+  createdAt        DateTime           @default(now()) @map("created_at")
+
+  asistencias         AsistenciaPersonal[]
+  detallesServicio    OrdenDetalleServicio[]
+  serviciosDefault    ServicioCatalogo[]
+  gastos              GastoSalida[]
+
+  @@index([activo])
+  @@map("personal")
+}
+
+// ─────────────────────────────────────────────────────────────
+// 2.8 asistencia_personal
+// ─────────────────────────────────────────────────────────────
+
+model AsistenciaPersonal {
+  id          Int              @id @default(autoincrement())
+  personalId  String           @map("personal_id") @db.Uuid
+  fecha       DateTime         @db.Date
+  estado      EstadoAsistencia @default(SIN_REGISTRAR)
+  horaIngreso DateTime?        @map("hora_ingreso") @db.Time
+  observacion String?          @db.VarChar(200)
+
+  personal Personal @relation(fields: [personalId], references: [id], onDelete: Cascade)
+
+  @@unique([personalId, fecha])
+  @@index([fecha, personalId])
+  @@map("asistencia_personal")
+}
+
+// ─────────────────────────────────────────────────────────────
+// 2.9 proveedores
+// ─────────────────────────────────────────────────────────────
+
+model Proveedor {
+  id                 String   @id @default(uuid()) @db.Uuid
+  ruc                String   @unique @db.VarChar(11)
+  razonSocial        String   @map("razon_social") @db.VarChar(200)
+  contactoNombre     String?  @map("contacto_nombre") @db.VarChar(120)
+  telefono           String   @db.VarChar(25)
+  email              String?  @db.VarChar(120)
+  categoriaSuministro String  @map("categoria_suministro") @db.VarChar(80)
+  diasCredito        Int      @default(0) @map("dias_credito") @db.SmallInt
+  createdAt          DateTime @default(now()) @map("created_at")
+
+  items AlmacenInventario[]
+
+  @@map("proveedores")
+}
+
+// ─────────────────────────────────────────────────────────────
+// 2.10 almacen_inventario
+// ─────────────────────────────────────────────────────────────
+
+model AlmacenInventario {
+  id                  String              @id @default(uuid()) @db.Uuid
+  codigoSku           String              @unique @map("codigo_sku") @db.VarChar(30)
+  descripcion         String              @db.VarChar(200)
+  marca               String              @db.VarChar(60)
+  tipo                TipoItem            @default(REPUESTO)
+  clasificacion       ClasificacionItem   @default(ORIGINAL)
+  abastecimiento      AbastecimientoItem  @default(EN_STOCK)
+  proveedorId         String              @map("proveedor_id") @db.Uuid
+  unidadMedida        String              @map("unidad_medida") @db.VarChar(20)
+  stockActual         Int                 @default(0) @map("stock_actual")
+  stockMinimo         Int                 @default(0) @map("stock_minimo")
+  stockReservado      Int                 @default(0) @map("stock_reservado")
+  precioCosto         Decimal             @map("precio_costo") @db.Decimal(12, 2)
+  margenGananciaPorc  Decimal             @map("margen_ganancia_porc") @db.Decimal(5, 2)
+  precioVenta         Decimal             @map("precio_venta") @db.Decimal(12, 2)
+
+  proveedor        Proveedor             @relation(fields: [proveedorId], references: [id], onDelete: Restrict)
+  detallesOrden    OrdenDetalleItem[]
+  detallesCotizacion CotizacionDetalle[]
+  movimientos      MovimientoAlmacen[]
+
+  @@index([stockActual, stockMinimo])
+  @@map("almacen_inventario")
+}
+
+// ─────────────────────────────────────────────────────────────
+// 2.11 servicios_catalogo
+// ─────────────────────────────────────────────────────────────
+
+model ServicioCatalogo {
+  id                   String   @id @default(uuid()) @db.Uuid
+  codigo               String   @unique @db.VarChar(20)
+  nombre               String   @db.VarChar(150)
+  especialidad         String   @db.VarChar(80)
+  descripcion          String?  @db.VarChar(300)
+  precioBase           Decimal  @map("precio_base") @db.Decimal(12, 2)
+  tiempoEstimadoHoras  Decimal? @map("tiempo_estimado_horas") @db.Decimal(4, 2)
+  personalDefaultId    String?  @map("personal_default_id") @db.Uuid
+  activo               Boolean  @default(true)
+
+  personalDefault Personal?              @relation(fields: [personalDefaultId], references: [id], onDelete: SetNull)
+  detallesOrden   OrdenDetalleServicio[]
+  detallesCotizacion CotizacionDetalle[]
+
+  @@map("servicios_catalogo")
+}
+
+// ─────────────────────────────────────────────────────────────
+// 2.12 orden_detalle_servicios
+// ─────────────────────────────────────────────────────────────
+
+model OrdenDetalleServicio {
+  id               Int     @id @default(autoincrement())
+  ordenId          String  @map("orden_id") @db.Uuid
+  servicioId       String  @map("servicio_id") @db.Uuid
+  personalId       String  @map("personal_id") @db.Uuid
+  cantidad         Int     @default(1)
+  precioUnitario   Decimal @map("precio_unitario") @db.Decimal(12, 2)
+  montoDestajo     Decimal @map("monto_destajo") @db.Decimal(12, 2)
+  destajoLiquidado Boolean @default(false) @map("destajo_liquidado")
+
+  orden    OrdenTrabajo    @relation(fields: [ordenId], references: [id], onDelete: Cascade)
+  servicio ServicioCatalogo @relation(fields: [servicioId], references: [id], onDelete: Restrict)
+  personal Personal        @relation(fields: [personalId], references: [id], onDelete: Restrict)
+
+  @@index([ordenId])
+  @@index([personalId, destajoLiquidado])
+  @@map("orden_detalle_servicios")
+}
+
+model OrdenDetalleItem {
+  id             Int     @id @default(autoincrement())
+  ordenId        String  @map("orden_id") @db.Uuid
+  itemId         String  @map("item_id") @db.Uuid
+  cantidad       Int     @default(1)
+  precioUnitario Decimal @map("precio_unitario") @db.Decimal(12, 2)
+  subtotal       Decimal @db.Decimal(12, 2)
+
+  orden OrdenTrabajo    @relation(fields: [ordenId], references: [id], onDelete: Cascade)
+  item  AlmacenInventario @relation(fields: [itemId], references: [id], onDelete: Restrict)
+
+  @@index([ordenId])
+  @@map("orden_detalle_items")
+}
+
+// ─────────────────────────────────────────────────────────────
+// 2.13 gastos_salidas
+// ─────────────────────────────────────────────────────────────
+
+model GastoSalida {
+  id                    String        @id @default(uuid()) @db.Uuid
+  codigoGasto           String        @unique @map("codigo_gasto") @db.VarChar(20)
+  fecha                 DateTime      @db.Date
+  concepto              String        @db.VarChar(250)
+  categoria             CategoriaGasto
+  tipo                  TipoGasto
+  monto                 Decimal       @db.Decimal(12, 2)
+  medioPago             MedioPago     @map("medio_pago")
+  estado                EstadoGasto   @default(PAGADO)
+  personalId            String?       @map("personal_id") @db.Uuid
+  ordenId               String?       @map("orden_id") @db.Uuid
+  comprobanteAdjuntoUrl String?       @map("comprobante_adjunto_url") @db.VarChar(255)
+  observaciones         String?       @db.VarChar(300)
+  createdAt             DateTime      @default(now()) @map("created_at")
+
+  personal Personal?      @relation(fields: [personalId], references: [id], onDelete: SetNull)
+  orden    OrdenTrabajo?  @relation(fields: [ordenId], references: [id], onDelete: SetNull)
+
+  @@index([fecha])
+  @@index([categoria])
+  @@map("gastos_salidas")
+}
+
+// ─────────────────────────────────────────────────────────────
+// Extensiones de operación: movimientos de almacén y configuración
+// ─────────────────────────────────────────────────────────────
+
+model MovimientoAlmacen {
+  id            Int            @id @default(autoincrement())
+  fecha         DateTime       @default(now())
+  itemId        String         @map("item_id") @db.Uuid
+  tipo          TipoMovimiento
+  cantidad      Int
+  referencia    String?        @db.VarChar(40)
+  responsableId String?        @map("responsable_id") @db.Uuid
+  observacion   String?        @db.VarChar(200)
+
+  item        AlmacenInventario @relation(fields: [itemId], references: [id], onDelete: Cascade)
+  responsable Usuario?          @relation(fields: [responsableId], references: [id], onDelete: SetNull)
+
+  @@index([fecha])
+  @@map("movimientos_almacen")
+}
+
+model ConfiguracionEmpresa {
+  id            Int      @id @default(1)
+  razonSocial   String   @map("razon_social") @db.VarChar(200)
+  ruc           String   @db.VarChar(11)
+  telefono      String   @db.VarChar(25)
+  email         String?  @db.VarChar(120)
+  direccion     String   @db.VarChar(250)
+  logoUrl       String?  @map("logo_url") @db.VarChar(255)
+  igvPorcentaje Decimal  @default(18) @map("igv_porcentaje") @db.Decimal(5, 2)
+  moneda        String   @default("PEN") @db.VarChar(3)
+  updatedAt     DateTime @updatedAt @map("updated_at")
+
+  cuentas CuentaBancaria[]
+
+  @@map("configuracion_empresa")
+}
+
+model CuentaBancaria {
+  id            String @id @default(uuid()) @db.Uuid
+  banco         String @db.VarChar(80)
+  titular       String @db.VarChar(150)
+  numeroCuenta  String @map("numero_cuenta") @db.VarChar(30)
+  cci           String? @db.VarChar(30)
+  moneda        String @default("PEN") @db.VarChar(3)
+  configId      Int    @default(1) @map("config_id")
+
+  config ConfiguracionEmpresa @relation(fields: [configId], references: [id], onDelete: Cascade)
+
+  @@map("cuentas_bancarias")
+}

@@ -1,5 +1,6 @@
-import { PrismaClient, type EstadoOrden, type Rol } from "@prisma/client";
+import { PrismaClient } from "@prisma/client";
 import { hash } from "bcryptjs";
+import type { EstadoOrden, RolUsuario } from "../src/lib/validation";
 
 const prisma = new PrismaClient();
 
@@ -44,7 +45,7 @@ async function main() {
 
   console.log("→ Usuarios y configuración…");
   const passwordHash = await hash(DEMO_PASSWORD, 12);
-  const usuarios: { nombre: string; email: string; rol: Rol; telefono?: string }[] = [
+  const usuarios: { nombre: string; email: string; rol: RolUsuario; telefono?: string }[] = [
     { nombre: "David Miller", email: "admin@tallerpro.pe", rol: "ADMINISTRADOR", telefono: "+51 987 654 321" },
     { nombre: "Lucía Herrera Campos", email: "jefe@tallerpro.pe", rol: "JEFE_TALLER", telefono: "+51 986 112 233" },
     { nombre: "Diego Ramírez Soto", email: "asesor@tallerpro.pe", rol: "ASESOR", telefono: "+51 985 445 566" },

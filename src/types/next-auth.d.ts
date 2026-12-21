@@ -1,6 +1,7 @@
 import type { DefaultSession } from "next-auth";
+import type { RolUsuario } from "@/lib/validation";
 
-export type RolUsuario = "ADMINISTRADOR" | "JEFE_TALLER" | "ASESOR" | "ALMACENERO" | "TECNICO";
+export type { RolUsuario } from "@/lib/validation";
 
 declare module "next-auth" {
   interface User {

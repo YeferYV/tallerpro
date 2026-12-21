@@ -18,10 +18,10 @@ export default async function ProveedoresPage({ searchParams }: { searchParams: 
   const where: Prisma.ProveedorWhereInput = {};
   if (params.q) {
     where.OR = [
-      { razonSocial: { contains: params.q, mode: "insensitive" } },
+      { razonSocial: { contains: params.q } },
       { ruc: { contains: params.q } },
-      { categoriaSuministro: { contains: params.q, mode: "insensitive" } },
-      { contactoNombre: { contains: params.q, mode: "insensitive" } },
+      { categoriaSuministro: { contains: params.q } },
+      { contactoNombre: { contains: params.q } },
     ];
   }
 

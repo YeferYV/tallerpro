@@ -20,10 +20,10 @@ export default async function PersonalPage({ searchParams }: { searchParams: Sea
   const where: Prisma.PersonalWhereInput = {};
   if (params.q) {
     where.OR = [
-      { nombres: { contains: params.q, mode: "insensitive" } },
-      { apellidos: { contains: params.q, mode: "insensitive" } },
+      { nombres: { contains: params.q } },
+      { apellidos: { contains: params.q } },
       { numeroDocumento: { contains: params.q } },
-      { cargo: { contains: params.q, mode: "insensitive" } },
+      { cargo: { contains: params.q } },
     ];
   }
   if (params.cargo) where.cargo = params.cargo;

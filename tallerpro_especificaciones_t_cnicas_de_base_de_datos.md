@@ -1,6 +1,7 @@
 # TallerPro Precision Ops — Especificaciones Técnicas de Base de Datos
 **Versión:** 1.0  
-**Motor sugerido:** PostgreSQL 15+ / MySQL 8.0+  
+**Motor de la aplicación:** SQLite
+**Nota:** Los tipos de este diccionario son lógicos; el mapeo ejecutable para SQLite está en [prisma/schema.prisma](./prisma/schema.prisma).
 **Moneda base:** Soles (PEN - S/) | **Régimen tributario:** Perú (IGV 18%)  
 
 ---

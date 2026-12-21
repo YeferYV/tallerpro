@@ -51,9 +51,9 @@ export default async function SalidasPage({ searchParams }: { searchParams: Sear
   const where: Prisma.GastoSalidaWhereInput = { fecha: { gte: start, lte: end } };
   if (params.q) {
     where.OR = [
-      { concepto: { contains: params.q, mode: "insensitive" } },
-      { codigoGasto: { contains: params.q, mode: "insensitive" } },
-      { observaciones: { contains: params.q, mode: "insensitive" } },
+      { concepto: { contains: params.q } },
+      { codigoGasto: { contains: params.q } },
+      { observaciones: { contains: params.q } },
     ];
   }
   if (params.categoria) where.categoria = params.categoria as Prisma.GastoSalidaWhereInput["categoria"];

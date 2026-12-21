@@ -37,9 +37,9 @@ export default async function OrdenesPage({ searchParams }: { searchParams: Sear
 
   if (params.q) {
     where.OR = [
-      { numeroOt: { contains: params.q, mode: "insensitive" } },
-      { vehiculo: { placa: { contains: params.q, mode: "insensitive" } } },
-      { cliente: { nombreRazonSocial: { contains: params.q, mode: "insensitive" } } },
+      { numeroOt: { contains: params.q } },
+      { vehiculo: { placa: { contains: params.q } } },
+      { cliente: { nombreRazonSocial: { contains: params.q } } },
     ];
   }
   if (params.estado && ESTADOS.includes(params.estado as (typeof ESTADOS)[number])) {

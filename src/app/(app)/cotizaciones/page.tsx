@@ -33,9 +33,9 @@ export default async function CotizacionesPage({ searchParams }: { searchParams:
 
   if (params.q) {
     where.OR = [
-      { codigo: { contains: params.q, mode: "insensitive" } },
-      { cliente: { nombreRazonSocial: { contains: params.q, mode: "insensitive" } } },
-      { vehiculo: { placa: { contains: params.q, mode: "insensitive" } } },
+      { codigo: { contains: params.q } },
+      { cliente: { nombreRazonSocial: { contains: params.q } } },
+      { vehiculo: { placa: { contains: params.q } } },
     ];
   }
   if (params.estado && ESTADOS.includes(params.estado as (typeof ESTADOS)[number])) {

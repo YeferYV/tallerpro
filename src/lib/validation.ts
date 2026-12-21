@@ -19,6 +19,8 @@ export const loginSchema = z.object({
 
 const tipoDocumentoCliente = z.enum(["DNI", "RUC", "CE", "PASAPORTE"]);
 const tipoDocumentoPersonal = z.enum(["DNI", "CE", "PTP"]);
+export const rolUsuario = z.enum(["ADMINISTRADOR", "JEFE_TALLER", "ASESOR", "ALMACENERO", "TECNICO"]);
+export type RolUsuario = z.infer<typeof rolUsuario>;
 
 export const clienteSchema = z
   .object({
@@ -148,6 +150,7 @@ export const asistenciaSchema = z.object({
 });
 
 export const estadoOrden = z.enum(["EN_PROCESO", "EN_ESPERA", "FINALIZADA", "ENTREGADA", "ANULADA"]);
+export type EstadoOrden = z.infer<typeof estadoOrden>;
 export const estadoCotizacion = z.enum(["BORRADOR", "AUTORIZADA", "RECHAZADA", "CONVERTIDA_A_OT"]);
 
 export const ordenPayloadSchema = z
@@ -248,7 +251,7 @@ export const usuarioSchema = z.object({
   nombreCompleto: z.string().trim().min(3, "Ingresa el nombre completo").max(150),
   email: z.string().trim().email("Ingresa un correo válido").max(120),
   password: z.string().min(8, "La contraseña debe tener al menos 8 caracteres"),
-  rol: z.enum(["ADMINISTRADOR", "JEFE_TALLER", "ASESOR", "ALMACENERO", "TECNICO"]),
+  rol: rolUsuario,
   telefono: z.preprocess(emptyToUndefined, z.string().trim().max(25).optional()),
   activo: z.preprocess((value) => value === "on" || value === "true" || value === true, z.boolean()),
 });

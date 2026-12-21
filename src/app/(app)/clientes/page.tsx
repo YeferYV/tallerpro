@@ -21,10 +21,10 @@ export default async function ClientesPage({ searchParams }: { searchParams: Sea
   const where: Prisma.ClienteWhereInput = {};
   if (q) {
     where.OR = [
-      { nombreRazonSocial: { contains: q, mode: "insensitive" } },
+      { nombreRazonSocial: { contains: q } },
       { numeroDocumento: { contains: q } },
       { telefono: { contains: q } },
-      { email: { contains: q, mode: "insensitive" } },
+      { email: { contains: q } },
     ];
   }
   if (params.tipo && ["DNI", "RUC", "CE", "PASAPORTE"].includes(params.tipo)) {

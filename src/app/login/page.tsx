@@ -75,7 +75,7 @@ export default async function LoginPage() {
           <span className="inline-flex items-center gap-1.5">
             <span className="size-1.5 rounded-full bg-emerald-400" /> Servidores operativos
           </span>
-          <span>Lima, Perú · PEN S/</span>
+          <span>Cusco, Perú </span>
         </div>
       </section>
 

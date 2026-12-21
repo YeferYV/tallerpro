@@ -83,31 +83,33 @@ export function percent(part: number, total: number) {
   return Math.round((part / total) * 100);
 }
 
-export const ESTADO_ORDEN = {
+type EstadoBadge = { label: string; tone: "info" | "warning" | "success" | "neutral" | "danger" };
+
+export const ESTADO_ORDEN: Record<string, EstadoBadge> = {
   EN_PROCESO: { label: "En proceso", tone: "info" as const },
   EN_ESPERA: { label: "Pendiente", tone: "warning" as const },
   FINALIZADA: { label: "Finalizada", tone: "success" as const },
   ENTREGADA: { label: "Entregada", tone: "neutral" as const },
   ANULADA: { label: "Anulada", tone: "danger" as const },
-} satisfies Record<string, { label: string; tone: "info" | "warning" | "success" | "neutral" | "danger" }>;
+};
 
-export const ESTADO_COTIZACION = {
+export const ESTADO_COTIZACION: Record<string, EstadoBadge> = {
   BORRADOR: { label: "Borrador", tone: "neutral" as const },
   AUTORIZADA: { label: "Aprobada para orden", tone: "success" as const },
   RECHAZADA: { label: "Rechazada", tone: "danger" as const },
   CONVERTIDA_A_OT: { label: "Ya convertida", tone: "info" as const },
-} satisfies Record<string, { label: string; tone: "info" | "warning" | "success" | "neutral" | "danger" }>;
+};
 
-export const ESTADO_GASTO = {
+export const ESTADO_GASTO: Record<string, EstadoBadge> = {
   PAGADO: { label: "Pagado", tone: "success" as const },
   PENDIENTE: { label: "Pendiente", tone: "warning" as const },
-} satisfies Record<string, { label: string; tone: "info" | "warning" | "success" | "neutral" | "danger" }>;
+};
 
-export const ESTADO_BAHIA = {
+export const ESTADO_BAHIA: Record<string, EstadoBadge> = {
   DISPONIBLE: { label: "Disponible", tone: "success" as const },
   OCUPADA: { label: "Ocupada", tone: "info" as const },
   EN_MANTENIMIENTO: { label: "Mantenimiento", tone: "warning" as const },
-} satisfies Record<string, { label: string; tone: "info" | "warning" | "success" | "neutral" | "danger" }>;
+};
 
 export const ESTADO_ASISTENCIA = {
   SIN_REGISTRAR: { label: "Sin registrar", tone: "neutral" as const },

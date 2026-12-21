@@ -56,10 +56,10 @@ export async function createCuenta(_prev: ActionResult | null, formData: FormDat
       where: { id: 1 },
       create: {
         id: 1,
-        razonSocial: "TallerPro Precision Ops S.A.C.",
+        razonSocial: "TallerPro S.A.C.",
         ruc: "20601234567",
         telefono: "+51 999 888 777",
-        direccion: "Av. Los Próceres 245, Lima",
+        direccion: "Cusco",
       },
       update: {},
     });

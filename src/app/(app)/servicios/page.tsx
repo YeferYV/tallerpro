@@ -19,9 +19,9 @@ export default async function ServiciosPage({ searchParams }: { searchParams: Se
   const where: Prisma.ServicioCatalogoWhereInput = {};
   if (params.q) {
     where.OR = [
-      { nombre: { contains: params.q, mode: "insensitive" } },
-      { codigo: { contains: params.q, mode: "insensitive" } },
-      { descripcion: { contains: params.q, mode: "insensitive" } },
+      { nombre: { contains: params.q } },
+      { codigo: { contains: params.q } },
+      { descripcion: { contains: params.q } },
     ];
   }
   if (params.especialidad) where.especialidad = params.especialidad;

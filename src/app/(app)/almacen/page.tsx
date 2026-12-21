@@ -21,9 +21,9 @@ export default async function AlmacenPage({ searchParams }: { searchParams: Sear
   const where: Prisma.AlmacenInventarioWhereInput = {};
   if (params.q) {
     where.OR = [
-      { descripcion: { contains: params.q, mode: "insensitive" } },
-      { codigoSku: { contains: params.q, mode: "insensitive" } },
-      { marca: { contains: params.q, mode: "insensitive" } },
+      { descripcion: { contains: params.q } },
+      { codigoSku: { contains: params.q } },
+      { marca: { contains: params.q } },
     ];
   }
   if (params.tipo) where.tipo = params.tipo as Prisma.AlmacenInventarioWhereInput["tipo"];

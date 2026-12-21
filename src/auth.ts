@@ -3,7 +3,7 @@ import Credentials from "next-auth/providers/credentials";
 import { compare } from "bcryptjs";
 import { authConfig } from "@/auth.config";
 import { prisma } from "@/lib/prisma";
-import { loginSchema } from "@/lib/validation";
+import { loginSchema, rolUsuario } from "@/lib/validation";
 
 export const { handlers, auth, signIn, signOut } = NextAuth({
   ...authConfig,
@@ -27,11 +27,14 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         const validPassword = await compare(parsed.data.password, usuario.passwordHash);
         if (!validPassword) return null;
 
+        const rol = rolUsuario.safeParse(usuario.rol);
+        if (!rol.success) return null;
+
         return {
           id: usuario.id,
           name: usuario.nombreCompleto,
           email: usuario.email,
-          rol: usuario.rol,
+          rol: rol.data,
           image: null,
         };
       },

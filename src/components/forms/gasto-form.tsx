@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { Plus, Wallet } from "lucide-react";
 import { Modal } from "@/components/ui/modal";
+import { DatePicker } from "@/components/ui/date-picker";
 import { SubmitButton } from "@/components/ui/submit-button";
 import { FieldError, FormFeedback } from "@/components/ui/form-feedback";
 import { createGasto, pagarDestajo } from "@/lib/actions/gastos";
@@ -39,10 +40,9 @@ export function GastoFormModal({
               <label className="field-label" htmlFor="fecha">
                 Fecha
               </label>
-              <input
+              <DatePicker
                 id="fecha"
                 name="fecha"
-                type="date"
                 defaultValue={toDateInput(new Date())}
                 className="input"
               />

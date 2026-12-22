@@ -13,6 +13,7 @@ import { PageHeader } from "@/components/ui/page-header";
 import { Badge } from "@/components/ui/badge";
 import { EmptyState } from "@/components/ui/empty-state";
 import { FilterForm, SearchField } from "@/components/ui/filter-form";
+import { DatePicker } from "@/components/ui/date-picker";
 import { PeriodTabs } from "@/components/ui/period-tabs";
 import { KpiCard } from "@/components/ui/kpi-card";
 import { CategoryBars } from "@/components/ui/charts";
@@ -182,13 +183,13 @@ export default async function SalidasPage({ searchParams }: { searchParams: Sear
             <label htmlFor="desde" className="field-label">
               Desde
             </label>
-            <input id="desde" name="desde" type="date" defaultValue={params.desde} className="input h-9 w-40" />
+            <DatePicker id="desde" name="desde" defaultValue={params.desde} className="h-9 w-40" />
           </div>
           <div>
             <label htmlFor="hasta" className="field-label">
               Hasta
             </label>
-            <input id="hasta" name="hasta" type="date" defaultValue={params.hasta} className="input h-9 w-40" />
+            <DatePicker id="hasta" name="hasta" defaultValue={params.hasta} className="h-9 w-40" />
           </div>
           <button type="submit" className="btn btn-primary btn-sm">
             Aplicar rango

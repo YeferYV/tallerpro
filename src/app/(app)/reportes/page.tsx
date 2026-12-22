@@ -19,6 +19,7 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { PeriodTabs } from "@/components/ui/period-tabs";
 import { PrintButton } from "@/components/ui/print-button";
 import { FilterForm, SearchField } from "@/components/ui/filter-form";
+import { DatePicker } from "@/components/ui/date-picker";
 import { CategoryBars, IncomeExpenseChart } from "@/components/ui/charts";
 import {
   CATEGORIA_GASTO_LABEL,
@@ -350,13 +351,13 @@ export default async function ReportesPage({ searchParams }: { searchParams: Sea
             <label htmlFor="rep-desde" className="field-label">
               Desde
             </label>
-            <input id="rep-desde" name="desde" type="date" defaultValue={params.desde} className="input h-9 w-40" />
+            <DatePicker id="rep-desde" name="desde" defaultValue={params.desde} className="h-9 w-40" />
           </div>
           <div>
             <label htmlFor="rep-hasta" className="field-label">
               Hasta
             </label>
-            <input id="rep-hasta" name="hasta" type="date" defaultValue={params.hasta} className="input h-9 w-40" />
+            <DatePicker id="rep-hasta" name="hasta" defaultValue={params.hasta} className="h-9 w-40" />
           </div>
           <button type="submit" className="btn btn-primary btn-sm">
             Aplicar rango

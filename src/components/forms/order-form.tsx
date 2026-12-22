@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import { Plus, ShoppingCart, Trash2, Wrench } from "lucide-react";
 import { Modal } from "@/components/ui/modal";
 import { SubmitButton } from "@/components/ui/submit-button";
+import { DatePicker } from "@/components/ui/date-picker";
 import { FieldError, FormFeedback } from "@/components/ui/form-feedback";
 import { createOrden } from "@/lib/actions/ordenes";
 import { useModalAction } from "@/components/forms/use-modal-action";
@@ -191,11 +192,10 @@ export function OrdenFormModal({ clientes, servicios, personal, items, bahias, d
               <label className="field-label" htmlFor="fechaIngreso">
                 Fecha de ingreso
               </label>
-              <input
+              <DatePicker
                 id="fechaIngreso"
-                type="date"
                 value={fechaIngreso}
-                onChange={(event) => setFechaIngreso(event.target.value)}
+                onChange={setFechaIngreso}
                 className="input"
               />
             </div>
@@ -203,11 +203,10 @@ export function OrdenFormModal({ clientes, servicios, personal, items, bahias, d
               <label className="field-label" htmlFor="fechaEntrega">
                 Entrega estimada
               </label>
-              <input
+              <DatePicker
                 id="fechaEntrega"
-                type="date"
                 value={fechaEntrega}
-                onChange={(event) => setFechaEntrega(event.target.value)}
+                onChange={setFechaEntrega}
                 className="input"
               />
             </div>

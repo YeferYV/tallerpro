@@ -20,6 +20,7 @@ import { KpiCard } from "@/components/ui/kpi-card";
 import { Badge } from "@/components/ui/badge";
 import { PeriodTabs } from "@/components/ui/period-tabs";
 import { EmptyState } from "@/components/ui/empty-state";
+import { DatePicker } from "@/components/ui/date-picker";
 import {
   ESTADO_BAHIA,
   ESTADO_ORDEN,
@@ -193,13 +194,13 @@ export default async function DashboardPage({ searchParams }: { searchParams: Se
             <label htmlFor="desde" className="field-label">
               Desde
             </label>
-            <input id="desde" name="desde" type="date" defaultValue={params.desde} className="input h-9 w-40" />
+            <DatePicker id="desde" name="desde" defaultValue={params.desde} className="h-9 w-40" />
           </div>
           <div>
             <label htmlFor="hasta" className="field-label">
               Hasta
             </label>
-            <input id="hasta" name="hasta" type="date" defaultValue={params.hasta} className="input h-9 w-40" />
+            <DatePicker id="hasta" name="hasta" defaultValue={params.hasta} className="h-9 w-40" />
           </div>
           <button type="submit" className="btn btn-primary btn-sm">
             Aplicar rango

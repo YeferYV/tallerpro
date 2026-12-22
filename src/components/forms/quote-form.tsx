@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import { Plus, ShoppingCart, Trash2, Wrench } from "lucide-react";
 import { Modal } from "@/components/ui/modal";
 import { SubmitButton } from "@/components/ui/submit-button";
+import { DatePicker } from "@/components/ui/date-picker";
 import { FieldError, FormFeedback } from "@/components/ui/form-feedback";
 import { createCotizacion } from "@/lib/actions/cotizaciones";
 import { useModalAction } from "@/components/forms/use-modal-action";
@@ -131,11 +132,10 @@ export function CotizacionFormModal({ clientes, servicios, items, defaultOpen }:
               <label className="field-label" htmlFor="cot-vigencia">
                 Vigencia de precios
               </label>
-              <input
+              <DatePicker
                 id="cot-vigencia"
-                type="date"
                 value={fechaVigencia}
-                onChange={(event) => setFechaVigencia(event.target.value)}
+                onChange={setFechaVigencia}
                 className="input"
               />
             </div>

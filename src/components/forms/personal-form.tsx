@@ -2,6 +2,7 @@
 
 import { Pencil, Plus } from "lucide-react";
 import { Modal } from "@/components/ui/modal";
+import { DatePicker } from "@/components/ui/date-picker";
 import { SubmitButton } from "@/components/ui/submit-button";
 import { FieldError, FormFeedback } from "@/components/ui/form-feedback";
 import { createPersonal, updatePersonal } from "@/lib/actions/personal";
@@ -156,10 +157,9 @@ export function PersonalFormModal({ personal }: { personal?: PersonalEditable })
               <label className="field-label" htmlFor="fechaNacimiento">
                 Fecha de nacimiento
               </label>
-              <input
+              <DatePicker
                 id="fechaNacimiento"
                 name="fechaNacimiento"
-                type="date"
                 defaultValue={personal ? toDateInput(personal.fechaNacimiento) : ""}
                 className="input"
               />

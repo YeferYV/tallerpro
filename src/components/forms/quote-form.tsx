@@ -1,6 +1,7 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { createPortal } from "react-dom";
 import { Eye, Plus, ShoppingCart, Trash2, Wrench } from "lucide-react";
 import { Modal } from "@/components/ui/modal";
 import { SubmitButton } from "@/components/ui/submit-button";
@@ -58,6 +59,11 @@ type Props = {
 
 export function CotizacionFormModal({ clientes, empresa, servicios, items, cotizacion, defaultOpen }: Props) {
   const isEdit = Boolean(cotizacion);
+  const [printRoot, setPrintRoot] = useState<HTMLElement | null>(null);
+  useEffect(() => {
+    setPrintRoot(document.body);
+  }, []);
+
   const hasDetachedDetails = cotizacion?.detalles.some(
     (line) => (line.tipo === "SERVICIO" && !line.servicioId) || (line.tipo === "REPUESTO" && !line.itemId),
   ) ?? false;
@@ -491,7 +497,7 @@ export function CotizacionFormModal({ clientes, empresa, servicios, items, cotiz
           </fieldset>
 
           <div className="flex items-center justify-end gap-2 border-t border-outline-variant pt-4">
-            {isEdit ? <PrintButton label="Imprimir / PDF" /> : null}
+            {isEdit && printRoot ? <PrintButton label="Imprimir / PDF" /> : null}
             <button type="button" className="btn btn-secondary" onClick={() => setOpen(false)}>
               Cancelar
             </button>
@@ -500,8 +506,9 @@ export function CotizacionFormModal({ clientes, empresa, servicios, items, cotiz
             ) : null}
           </div>
         </form>
-        {cotizacion ? (
-          <section className="quote-print-document hidden" aria-hidden="true">
+        {cotizacion && printRoot && open
+          ? createPortal(
+              <section className="quote-print-document hidden" aria-hidden="true">
             <header className="flex items-start justify-between gap-6 border-b-2 border-slate-800 pb-5">
               <div className="flex items-start gap-4">
                 {empresa?.logoUrl ? (
@@ -602,8 +609,10 @@ export function CotizacionFormModal({ clientes, empresa, servicios, items, cotiz
                 <p className="mt-1 whitespace-pre-wrap text-sm">{notas}</p>
               </section>
             ) : null}
-          </section>
-        ) : null}
+          </section>,
+              printRoot,
+            )
+          : null}
         </>
       </Modal>
     </>

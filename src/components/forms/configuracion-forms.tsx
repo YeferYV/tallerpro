@@ -155,18 +155,21 @@ export function EmpresaForm({ empresa }: { empresa: EmpresaData }) {
           </div>
           <div className="mt-4">
             <label className="field-label" htmlFor="empresa-logo">
-              URL del logotipo
+              Subir logotipo
             </label>
             <input
               id="empresa-logo"
-              name="logoUrl"
-              defaultValue={empresa?.logoUrl ?? ""}
-              className="input"
-              placeholder="https://…/logo.png"
+              name="logo"
+              type="file"
+              placeholder="elegir imagen"
+              accept="image/png,image/jpeg,image/webp"
+              className="input h-auto py-2 file:mr-3 file:rounded file:border-0 file:bg-surface-container-low file:px-3 file:py-1 file:text-xs file:font-medium file:text-on-surface"
             />
-            <FieldError errors={errors.logoUrl} />
+            <FieldError errors={errors.logo} />
           </div>
-          <p className="mt-2 text-[10px] text-on-surface-variant">Formatos sugeridos: PNG, JPG o SVG.</p>
+          <p className="mt-2 text-[10px] text-on-surface-variant">
+            Formatos permitidos: PNG, JPG o WebP. Tamaño máximo: 3 MB.
+          </p>
         </div>
       </div>
 

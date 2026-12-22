@@ -265,7 +265,6 @@ export const empresaSchema = z.object({
   telefono: z.string().trim().min(6, "Ingresa un teléfono válido").max(25),
   email: optionalEmail,
   direccion: z.string().trim().min(3, "Ingresa la dirección").max(250),
-  logoUrl: z.preprocess(emptyToUndefined, z.string().trim().max(255).optional()),
   igvPorcentaje: z.coerce.number().min(0).max(50),
 });
 

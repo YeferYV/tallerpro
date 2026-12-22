@@ -83,11 +83,21 @@ function isActive(pathname: string, href: string) {
   return pathname === href || pathname.startsWith(`${href}/`);
 }
 
-function Logo() {
+function Logo({ logoUrl }: { logoUrl: string | null }) {
   return (
     <div className="flex items-center gap-3">
-      <div className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-blue-500 to-blue-700 text-white shadow-sm">
-        <Wrench className="size-5" strokeWidth={2.2} />
+      <div
+        className={cn(
+          "flex size-9 shrink-0 items-center justify-center shadow-sm",
+          logoUrl ? "overflow-hidden rounded-xl bg-white" : "rounded-xl bg-gradient-to-br from-blue-500 to-blue-700 text-white",
+        )}
+      >
+        {logoUrl ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={logoUrl} alt="Logotipo de TallerPro" className="size-full object-contain p-0.5" />
+        ) : (
+          <Wrench className="size-5" strokeWidth={2.2} />
+        )}
       </div>
       <div className="flex min-w-0 flex-col">
         <span className="truncate text-base font-bold leading-none tracking-tight text-on-surface">
@@ -104,17 +114,19 @@ function Logo() {
 function SidebarContent({
   pathname,
   user,
+  logoUrl,
   onNavigate,
 }: {
   pathname: string;
   user: { name: string; email: string; rol: string };
+  logoUrl: string | null;
   onNavigate?: () => void;
 }) {
   return (
     <div className="flex min-h-full flex-col justify-between">
       <div>
         <div className="flex h-[72px] items-center border-b border-outline-variant/70 px-5">
-          <Logo />
+          <Logo logoUrl={logoUrl} />
         </div>
         <nav className="flex flex-col gap-5 px-3 py-5" aria-label="Navegación principal">
           {NAV.map((group) => (
@@ -177,9 +189,11 @@ function SidebarContent({
 
 export function AppShell({
   user,
+  logoUrl,
   children,
 }: {
   user: { name: string; email: string; rol: string };
+  logoUrl: string | null;
   children: ReactNode;
 }) {
   const pathname = usePathname();
@@ -198,7 +212,7 @@ export function AppShell({
   return (
     <div className="min-h-screen bg-surface">
       <aside className="no-print fixed inset-y-0 left-0 z-50 hidden w-[260px] overflow-y-auto border-r border-outline-variant/70 bg-surface-container-lowest lg:block">
-        <SidebarContent pathname={pathname} user={user} />
+        <SidebarContent pathname={pathname} user={user} logoUrl={logoUrl} />
       </aside>
 
       {sidebarOpen ? (
@@ -218,7 +232,12 @@ export function AppShell({
             >
               <X className="size-5" />
             </button>
-            <SidebarContent pathname={pathname} user={user} onNavigate={() => setSidebarOpen(false)} />
+            <SidebarContent
+              pathname={pathname}
+              user={user}
+              logoUrl={logoUrl}
+              onNavigate={() => setSidebarOpen(false)}
+            />
           </aside>
         </div>
       ) : null}

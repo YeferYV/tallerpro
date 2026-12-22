@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useEffect, useState } from "react";
+import { useActionState, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Building2, Pencil, Plus, Save, ShieldCheck, UserPlus, UserX } from "lucide-react";
 import { Modal } from "@/components/ui/modal";
@@ -30,12 +30,16 @@ export type EmpresaData = {
 
 export function EmpresaForm({ empresa }: { empresa: EmpresaData }) {
   const [state, formAction] = useActionState(updateEmpresa, null);
+  const [logoFileName, setLogoFileName] = useState("");
+  const logoInputRef = useRef<HTMLInputElement>(null);
   const router = useRouter();
   const pushToast = useUiStore((store) => store.pushToast);
   const errors = state?.fieldErrors ?? {};
 
   useEffect(() => {
     if (!state?.ok) return;
+    setLogoFileName("");
+    if (logoInputRef.current) logoInputRef.current.value = "";
     pushToast({ title: state.message, variant: "success" });
     router.refresh();
   }, [state, pushToast, router]);
@@ -157,14 +161,35 @@ export function EmpresaForm({ empresa }: { empresa: EmpresaData }) {
             <label className="field-label" htmlFor="empresa-logo">
               Subir logotipo
             </label>
-            <input
-              id="empresa-logo"
-              name="logo"
-              type="file"
-              placeholder="elegir imagen"
-              accept="image/png,image/jpeg,image/webp"
-              className="input h-auto py-2 file:mr-3 file:rounded file:border-0 file:bg-surface-container-low file:px-3 file:py-1 file:text-xs file:font-medium file:text-on-surface"
-            />
+            <div className="flex flex-wrap items-center gap-3">
+              <input
+                ref={logoInputRef}
+                id="empresa-logo"
+                name="logo"
+                type="file"
+                accept="image/png,image/jpeg,image/webp"
+                className="peer sr-only"
+                aria-describedby="empresa-logo-status"
+                onChange={(event) => setLogoFileName(event.target.files?.[0]?.name ?? "")}
+              />
+              <label
+                htmlFor="empresa-logo"
+                className="btn btn-secondary btn-sm cursor-pointer peer-focus-visible:ring-2 peer-focus-visible:ring-primary/30"
+              >
+                Elegir archivo
+              </label>
+              <span
+                id="empresa-logo-status"
+                className="text-xs text-on-surface-variant"
+                aria-live="polite"
+              >
+                {logoFileName
+                  ? `Archivo seleccionado: ${logoFileName}`
+                  : empresa?.logoUrl
+                    ? "Logotipo guardado. No es necesario seleccionarlo nuevamente."
+                    : "Ningún archivo seleccionado."}
+              </span>
+            </div>
             <FieldError errors={errors.logo} />
           </div>
           <p className="mt-2 text-[10px] text-on-surface-variant">

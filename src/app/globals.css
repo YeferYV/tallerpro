@@ -225,11 +225,11 @@
     margin: 14mm;
   }
 
-  body:has(.quote-print-document) > *:not(.quote-print-document) {
+  body:has(.print-document) > *:not(.print-document) {
     display: none !important;
   }
 
-  body:has(.quote-print-document) > .quote-print-document {
+  body:has(.print-document) > .print-document {
     display: block !important;
     position: static;
     width: 100%;
@@ -237,9 +237,11 @@
     overflow: visible;
     background: #fff;
     color: #0f172a;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
   }
 
-  body:has(.quote-print-document) .quote-print-document tr {
+  body:has(.print-document) .print-document tr {
     break-inside: avoid;
   }
 }

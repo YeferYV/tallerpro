@@ -508,7 +508,7 @@ export function CotizacionFormModal({ clientes, empresa, servicios, items, cotiz
         </form>
         {cotizacion && printRoot && open
           ? createPortal(
-              <section className="quote-print-document hidden" aria-hidden="true">
+              <section className="print-document quote-print-document hidden" aria-hidden="true">
             <header className="flex items-start justify-between gap-6 border-b-2 border-slate-800 pb-5">
               <div className="flex items-start gap-4">
                 {empresa?.logoUrl ? (

@@ -5,6 +5,7 @@ import { prisma } from "@/lib/prisma";
 import { actionError, actionOk, type ActionResult } from "@/lib/action-result";
 import {
   adelantoSchema,
+  idSchema,
   ordenItemSchema,
   ordenPayloadSchema,
   ordenServicioSchema,
@@ -165,6 +166,150 @@ export async function createOrden(_prev: ActionResult | null, formData: FormData
     });
   } catch (error) {
     return actionError(prismaMessage(error, "No se pudo generar la orden de trabajo."));
+  }
+}
+
+export async function updateOrden(_prev: ActionResult | null, formData: FormData): Promise<ActionResult> {
+  const user = await requireSession();
+  const parsedId = idSchema.safeParse(formData.get("id"));
+  const parsed = ordenPayloadSchema.safeParse(jsonPayload(formData));
+  if (!parsedId.success) return actionError("Orden inválida.");
+  if (!parsed.success) return actionError("Revisa los datos de la orden.", zodErrors(parsed.error));
+
+  const data = parsed.data;
+  if (data.fechaEntregaEstimada < data.fechaIngreso) {
+    return actionError("La fecha de entrega no puede ser anterior a la fecha de ingreso.");
+  }
+
+  const totals = calcTotals([...data.servicios, ...data.items]);
+  if (data.montoAdelanto > totals.total) {
+    return actionError("El adelanto no puede superar el total de la orden.");
+  }
+
+  try {
+    await prisma.$transaction(async (tx) => {
+      const orden = await tx.ordenTrabajo.findUnique({
+        where: { id: parsedId.data },
+        include: { detallesServicios: true, detallesItems: true },
+      });
+      if (!orden) throw new Error("La orden ya no existe.");
+      if (["FINALIZADA", "ENTREGADA", "ANULADA"].includes(orden.estado)) {
+        throw new Error("No se puede editar una orden finalizada, entregada o anulada.");
+      }
+      if (orden.detallesServicios.some((line) => line.destajoLiquidado)) {
+        throw new Error("No se puede editar una orden con destajos liquidados.");
+      }
+
+      const vehicle = await tx.vehiculo.findUnique({ where: { id: data.vehiculoId } });
+      if (!vehicle || vehicle.clienteId !== data.clienteId) {
+        throw new Error("El vehículo seleccionado no pertenece al cliente.");
+      }
+
+      const serviceIds = [...new Set(data.servicios.map((line) => line.servicioId))];
+      const personalIds = [...new Set(data.servicios.map((line) => line.personalId))];
+      const oldServiceIds = new Set(orden.detallesServicios.map((line) => line.servicioId));
+      const oldPersonalIds = new Set(orden.detallesServicios.map((line) => line.personalId));
+      const oldItemQuantities = new Map<string, number>();
+      const newItemQuantities = new Map<string, number>();
+      for (const line of orden.detallesItems) {
+        oldItemQuantities.set(line.itemId, (oldItemQuantities.get(line.itemId) ?? 0) + line.cantidad);
+      }
+      for (const line of data.items) {
+        newItemQuantities.set(line.itemId, (newItemQuantities.get(line.itemId) ?? 0) + line.cantidad);
+      }
+      const itemIds = [...new Set([...oldItemQuantities.keys(), ...newItemQuantities.keys()])];
+
+      const [servicios, personal, items] = await Promise.all([
+        tx.servicioCatalogo.findMany({ where: { id: { in: serviceIds } } }),
+        tx.personal.findMany({ where: { id: { in: personalIds } } }),
+        tx.almacenInventario.findMany({ where: { id: { in: itemIds } } }),
+      ]);
+      if (servicios.length !== serviceIds.length) throw new Error("Uno de los servicios ya no existe.");
+      if (personal.length !== personalIds.length) throw new Error("Uno de los técnicos ya no existe.");
+      if (items.length !== itemIds.length) throw new Error("Uno de los materiales ya no existe.");
+      if (servicios.some((service) => !service.activo && !oldServiceIds.has(service.id))) {
+        throw new Error("No se pueden agregar servicios inactivos.");
+      }
+      if (personal.some((person) => !person.activo && !oldPersonalIds.has(person.id))) {
+        throw new Error("No se pueden asignar técnicos inactivos.");
+      }
+
+      const itemMap = new Map(items.map((item) => [item.id, item]));
+      for (const [itemId, requested] of newItemQuantities) {
+        const item = itemMap.get(itemId);
+        const available = (item?.stockActual ?? 0) + (oldItemQuantities.get(itemId) ?? 0);
+        if (!item || requested > available) {
+          throw new Error(
+            `Stock insuficiente de ${item?.codigoSku ?? "un material"}. Disponible: ${
+              item?.stockActual ?? 0
+            } ${item?.unidadMedida ?? ""}.`,
+          );
+        }
+      }
+
+      for (const itemId of itemIds) {
+        const delta = (oldItemQuantities.get(itemId) ?? 0) - (newItemQuantities.get(itemId) ?? 0);
+        if (delta === 0) continue;
+
+        await tx.almacenInventario.update({
+          where: { id: itemId },
+          data: { stockActual: delta > 0 ? { increment: delta } : { decrement: -delta } },
+        });
+        await tx.movimientoAlmacen.create({
+          data: {
+            itemId,
+            tipo: delta > 0 ? "DEVOLUCION" : "SALIDA_CONSUMO",
+            cantidad: Math.abs(delta),
+            referencia: orden.numeroOt,
+            responsableId: user.id,
+            observacion:
+              delta > 0
+                ? "Devolución de material por actualización de orden"
+                : "Consumo adicional por actualización de orden",
+          },
+        });
+      }
+
+      await tx.ordenTrabajo.update({
+        where: { id: orden.id },
+        data: {
+          clienteId: data.clienteId,
+          vehiculoId: data.vehiculoId,
+          fechaIngreso: data.fechaIngreso,
+          fechaEntregaEstimada: data.fechaEntregaEstimada,
+          subtotal: totals.subtotal,
+          igv: totals.igv,
+          total: totals.total,
+          montoAdelanto: data.montoAdelanto,
+          saldoPendiente: round2(Math.max(0, totals.total - data.montoAdelanto)),
+          observaciones: data.observaciones,
+          detallesServicios: {
+            deleteMany: {},
+            create: data.servicios.map((line) => ({
+              servicioId: line.servicioId,
+              personalId: line.personalId,
+              cantidad: line.cantidad,
+              precioUnitario: line.precioUnitario,
+              montoDestajo: line.montoDestajo,
+            })),
+          },
+          detallesItems: {
+            deleteMany: {},
+            create: data.items.map((line) => ({
+              itemId: line.itemId,
+              cantidad: line.cantidad,
+              precioUnitario: line.precioUnitario,
+              subtotal: round2(line.cantidad * line.precioUnitario),
+            })),
+          },
+        },
+      });
+    });
+
+    refreshAll();
+    return actionOk("Orden de trabajo actualizada correctamente.");
+  } catch (error) {
+    return actionError(prismaMessage(error, "No se pudo actualizar la orden de trabajo."));
   }
 }
 

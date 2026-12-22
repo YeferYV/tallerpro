@@ -1,34 +1,58 @@
 "use client";
 
-import { useMemo, useState } from "react";
-import { Plus, ShoppingCart, Trash2, Wrench } from "lucide-react";
+import { useEffect, useMemo, useState } from "react";
+import { createPortal } from "react-dom";
+import { Eye, Plus, ShoppingCart, Trash2, Wrench } from "lucide-react";
 import { Modal } from "@/components/ui/modal";
 import { SubmitButton } from "@/components/ui/submit-button";
+import { PrintButton } from "@/components/ui/print-button";
 import { DatePicker } from "@/components/ui/date-picker";
 import { FieldError, FormFeedback } from "@/components/ui/form-feedback";
-import { createOrden } from "@/lib/actions/ordenes";
+import { createOrden, updateOrden } from "@/lib/actions/ordenes";
 import { useModalAction } from "@/components/forms/use-modal-action";
 import { useOrderDraftStore } from "@/stores/order-draft-store";
-import { calcTotals, money, toDateInput } from "@/lib/format";
+import { calcTotals, ESTADO_ORDEN, formatDate, money, toDateInput } from "@/lib/format";
 import { cn } from "@/lib/cn";
 
 export type OrderFormCliente = {
   id: string;
   nombre: string;
   documento: string;
-  vehiculos: { id: string; placa: string; marca: string; modelo: string; anio: number }[];
+  tipoDocumento?: string;
+  telefono?: string;
+  email?: string | null;
+  direccion?: string | null;
+  vehiculos: {
+    id: string;
+    placa: string;
+    marca: string;
+    modelo: string;
+    anio: number;
+    color?: string;
+    vinChasis?: string | null;
+    kilometrajeActual?: number | null;
+  }[];
 };
 
 type Props = {
   clientes: OrderFormCliente[];
+  empresa: {
+    razonSocial: string;
+    ruc: string;
+    telefono: string;
+    email: string | null;
+    direccion: string;
+    logoUrl: string | null;
+  } | null;
   servicios: {
     id: string;
     codigo: string;
     nombre: string;
     precioBase: number;
     personalDefaultId: string | null;
+    activo?: boolean;
   }[];
-  personal: { id: string; nombre: string }[];
+  personal: { id: string; nombre: string; activo?: boolean }[];
   items: {
     id: string;
     codigoSku: string;
@@ -37,12 +61,55 @@ type Props = {
     unidadMedida: string;
     stockActual: number;
   }[];
+  orden?: {
+    id: string;
+    numeroOt: string;
+    fechaRegistro: string;
+    clienteId: string;
+    vehiculoId: string;
+    fechaIngreso: string;
+    fechaEntregaEstimada: string;
+    estado: string;
+    montoAdelanto: number;
+    subtotal: number;
+    igv: number;
+    total: number;
+    saldoPendiente: number;
+    observaciones: string | null;
+    cotizacionCodigo: string | null;
+    detallesServicios: {
+      servicioId: string;
+      nombre: string;
+      personalId: string;
+      personalNombre: string;
+      cantidad: number;
+      precioUnitario: number;
+      montoDestajo: number;
+      destajoLiquidado: boolean;
+    }[];
+    detallesItems: {
+      itemId: string;
+      nombre: string;
+      unidad: string;
+      cantidad: number;
+      precioUnitario: number;
+    }[];
+  };
   defaultOpen?: boolean;
 };
 
-export function OrdenFormModal({ clientes, servicios, personal, items, defaultOpen }: Props) {
+export function OrdenFormModal({ clientes, empresa, servicios, personal, items, orden, defaultOpen }: Props) {
+  const isEdit = Boolean(orden);
+  const [printRoot, setPrintRoot] = useState<HTMLElement | null>(null);
+  useEffect(() => {
+    setPrintRoot(document.body);
+  }, []);
+
+  const hasLiquidatedDestajos = orden?.detallesServicios.some((line) => line.destajoLiquidado) ?? false;
+  const isTerminal = orden ? ["FINALIZADA", "ENTREGADA", "ANULADA"].includes(orden.estado) : false;
+  const isReadOnly = isTerminal || hasLiquidatedDestajos;
   const draft = useOrderDraftStore();
-  const { open, setOpen, state, formAction } = useModalAction(createOrden, {
+  const { open, setOpen, state, formAction } = useModalAction(isEdit ? updateOrden : createOrden, {
     defaultOpen,
     onSuccess: () => {
       draft.clear();
@@ -52,19 +119,26 @@ export function OrdenFormModal({ clientes, servicios, personal, items, defaultOp
   });
   const errors = state?.fieldErrors ?? {};
 
-  const [clienteId, setClienteId] = useState(clientes[0]?.id ?? "");
+  const initialCliente = clientes.find((item) => item.id === orden?.clienteId) ?? clientes[0];
+  const existingItemIds = new Set(orden?.detallesItems.map((line) => line.itemId) ?? []);
+  const selectableItems = items.filter((item) => item.stockActual > 0 || existingItemIds.has(item.id));
+  const selectableServices = servicios.filter((service) => service.activo !== false);
+  const selectablePersonal = personal.filter((person) => person.activo !== false);
+  const [clienteId, setClienteId] = useState(orden?.clienteId ?? clientes[0]?.id ?? "");
   const cliente = clientes.find((item) => item.id === clienteId);
-  const [vehiculoId, setVehiculoId] = useState(cliente?.vehiculos[0]?.id ?? "");
-  const [fechaIngreso, setFechaIngreso] = useState(toDateInput(new Date()));
+  const [vehiculoId, setVehiculoId] = useState(orden?.vehiculoId ?? initialCliente?.vehiculos[0]?.id ?? "");
+  const vehiculo = cliente?.vehiculos.find((item) => item.id === vehiculoId);
+  const [fechaIngreso, setFechaIngreso] = useState(() => orden?.fechaIngreso ?? toDateInput(new Date()));
   const [fechaEntrega, setFechaEntrega] = useState(() => {
+    if (orden) return orden.fechaEntregaEstimada;
     const date = new Date();
     date.setDate(date.getDate() + 4);
     return toDateInput(date);
   });
-  const [adelanto, setAdelanto] = useState(0);
-  const [observaciones, setObservaciones] = useState("");
-  const [serviceId, setServiceId] = useState(servicios[0]?.id ?? "");
-  const [itemId, setItemId] = useState(items[0]?.id ?? "");
+  const [adelanto, setAdelanto] = useState(orden?.montoAdelanto ?? 0);
+  const [observaciones, setObservaciones] = useState(orden?.observaciones ?? "");
+  const [serviceId, setServiceId] = useState(selectableServices[0]?.id ?? "");
+  const [itemId, setItemId] = useState(selectableItems[0]?.id ?? "");
 
   const totals = useMemo(
     () => calcTotals([...draft.servicios, ...draft.items]),
@@ -92,8 +166,25 @@ export function OrdenFormModal({ clientes, servicios, personal, items, defaultOp
     })),
   });
 
-  const selectedService = servicios.find((servicio) => servicio.id === serviceId);
-  const selectedItem = items.find((item) => item.id === itemId);
+  const selectedService = selectableServices.find((servicio) => servicio.id === serviceId);
+  const selectedItem = selectableItems.find((item) => item.id === itemId);
+
+  const printLines = [
+    ...draft.servicios.map((line) => ({
+      tipo: "Servicio",
+      descripcion: line.nombre,
+      detalle: personal.find((person) => person.id === line.personalId)?.nombre ?? "—",
+      cantidad: line.cantidad,
+      precioUnitario: line.precioUnitario,
+    })),
+    ...draft.items.map((line) => ({
+      tipo: "Material",
+      descripcion: line.nombre,
+      detalle: line.unidad,
+      cantidad: line.cantidad,
+      precioUnitario: line.precioUnitario,
+    })),
+  ];
 
   function changeCliente(value: string) {
     setClienteId(value);
@@ -106,7 +197,10 @@ export function OrdenFormModal({ clientes, servicios, personal, items, defaultOp
     draft.addServicio({
       servicioId: selectedService.id,
       nombre: selectedService.nombre,
-      personalId: selectedService.personalDefaultId ?? personal[0]?.id ?? "",
+      personalId:
+        selectablePersonal.find((person) => person.id === selectedService.personalDefaultId)?.id ??
+        selectablePersonal[0]?.id ??
+        "",
       cantidad: 1,
       precioUnitario: selectedService.precioBase,
       montoDestajo: Math.round(selectedService.precioBase * 0.25 * 100) / 100,
@@ -115,34 +209,99 @@ export function OrdenFormModal({ clientes, servicios, personal, items, defaultOp
 
   function addItem() {
     if (!selectedItem) return;
+    const alreadyUsed =
+      orden?.detallesItems
+        .filter((line) => line.itemId === selectedItem.id)
+        .reduce((sum, line) => sum + line.cantidad, 0) ?? 0;
     draft.addItem({
       itemId: selectedItem.id,
       nombre: selectedItem.descripcion,
       unidad: selectedItem.unidadMedida,
       cantidad: 1,
       precioUnitario: selectedItem.precioVenta,
-      stock: selectedItem.stockActual,
+      stock: selectedItem.stockActual + alreadyUsed,
     });
+  }
+
+  function openForm() {
+    if (orden) {
+      setClienteId(orden.clienteId);
+      setVehiculoId(orden.vehiculoId);
+      setFechaIngreso(orden.fechaIngreso);
+      setFechaEntrega(orden.fechaEntregaEstimada);
+      setAdelanto(orden.montoAdelanto);
+      setObservaciones(orden.observaciones ?? "");
+      draft.clear();
+      for (const line of orden.detallesServicios) {
+        draft.addServicio({
+          servicioId: line.servicioId,
+          nombre: line.nombre,
+          personalId: line.personalId,
+          cantidad: line.cantidad,
+          precioUnitario: line.precioUnitario,
+          montoDestajo: line.montoDestajo,
+        });
+      }
+      for (const line of orden.detallesItems) {
+        const item = items.find((candidate) => candidate.id === line.itemId);
+        const previouslyUsed = orden.detallesItems
+          .filter((current) => current.itemId === line.itemId)
+          .reduce((sum, current) => sum + current.cantidad, 0);
+        draft.addItem({
+          itemId: line.itemId,
+          nombre: line.nombre,
+          unidad: line.unidad,
+          cantidad: line.cantidad,
+          precioUnitario: line.precioUnitario,
+          stock: (item?.stockActual ?? 0) + previouslyUsed,
+        });
+      }
+    }
+    setOpen(true);
   }
 
   const lineError = errors.lineas?.[0] ?? errors[""]?.[0];
 
   return (
     <>
-      <button type="button" onClick={() => setOpen(true)} className="btn btn-primary">
-        <Plus className="size-4" /> Nueva orden
+      <button
+        type="button"
+        onClick={openForm}
+        className={isEdit ? "btn-icon" : "btn btn-primary"}
+        title={isEdit ? `Ver y editar ${orden?.numeroOt}` : undefined}
+        aria-label={orden ? `Ver y editar la orden ${orden.numeroOt}` : undefined}
+      >
+        {isEdit ? <Eye className="size-4" /> : <Plus className="size-4" />}
+        {isEdit ? null : "Nueva orden"}
       </button>
 
       <Modal
         open={open}
         onClose={() => setOpen(false)}
-        title="Generar orden de trabajo"
-        description="Registra el vehículo, los servicios y los materiales de la reparación."
+        title={isEdit ? `Orden de trabajo ${orden?.numeroOt}` : "Generar orden de trabajo"}
+        description={
+          isReadOnly
+            ? hasLiquidatedDestajos
+              ? "Esta orden tiene destajos liquidados y solo puede consultarse."
+              : "Esta orden está finalizada, entregada o anulada y solo puede consultarse."
+            : isEdit
+              ? "Actualiza los datos, servicios y materiales de la orden de trabajo."
+              : "Registra el vehículo, los servicios y los materiales de la reparación."
+        }
         size="xl"
       >
         <form action={formAction} className="space-y-5">
+          {orden ? <input type="hidden" name="id" value={orden.id} /> : null}
           <input type="hidden" name="payload" value={payload} />
           <FormFeedback state={state} />
+          {isReadOnly ? (
+            <p className="rounded-lg bg-surface px-3 py-2 text-xs text-on-surface-variant">
+              {hasLiquidatedDestajos
+                ? "No se puede editar porque hay destajos liquidados."
+                : "No se puede editar una orden finalizada, entregada o anulada."}
+            </p>
+          ) : null}
+          <fieldset disabled={isReadOnly} className="contents">
 
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
             <div>
@@ -235,7 +394,7 @@ export function OrdenFormModal({ clientes, servicios, personal, items, defaultOp
                   onChange={(event) => setServiceId(event.target.value)}
                   className="select h-9"
                 >
-                  {servicios.map((servicio) => (
+                  {selectableServices.map((servicio) => (
                     <option key={servicio.id} value={servicio.id}>
                       {servicio.codigo} · {servicio.nombre} · {money(servicio.precioBase)}
                     </option>
@@ -257,7 +416,7 @@ export function OrdenFormModal({ clientes, servicios, personal, items, defaultOp
                   onChange={(event) => setItemId(event.target.value)}
                   className="select h-9"
                 >
-                  {items.map((item) => (
+                  {selectableItems.map((item) => (
                     <option key={item.id} value={item.id}>
                       {item.codigoSku} · {item.descripcion} · {money(item.precioVenta)} ({item.stockActual}{" "}
                       {item.unidadMedida})
@@ -295,7 +454,15 @@ export function OrdenFormModal({ clientes, servicios, personal, items, defaultOp
                           className="select h-8 text-xs"
                           aria-label="Técnico"
                         >
-                          {personal.map((persona) => (
+                          {[...selectablePersonal, ...(orden?.detallesServicios
+                            .filter((detail) => detail.personalId === line.personalId)
+                            .map((detail) => ({
+                              id: detail.personalId,
+                              nombre: detail.personalNombre,
+                              activo: false,
+                            })) ?? [])]
+                            .filter((persona, index, list) => list.findIndex((entry) => entry.id === persona.id) === index)
+                            .map((persona) => (
                             <option key={persona.id} value={persona.id}>
                               {persona.nombre}
                             </option>
@@ -443,13 +610,210 @@ export function OrdenFormModal({ clientes, servicios, personal, items, defaultOp
             </div>
           </div>
 
+          </fieldset>
+
           <div className={cn("flex flex-wrap items-center justify-end gap-2 border-t border-outline-variant pt-4")}>
+            {isEdit && printRoot ? <PrintButton label="Imprimir / PDF" /> : null}
             <button type="button" className="btn btn-secondary" onClick={() => setOpen(false)}>
               Cancelar
             </button>
-            <SubmitButton pendingText="Generando orden…">Generar orden de trabajo</SubmitButton>
+            {!isReadOnly ? (
+              <SubmitButton pendingText={isEdit ? "Guardando cambios…" : "Generando orden…"}>
+                {isEdit ? "Guardar cambios" : "Generar orden de trabajo"}
+              </SubmitButton>
+            ) : null}
           </div>
         </form>
+        {orden && printRoot && open
+          ? createPortal(
+              <section className="print-document order-print-document hidden" aria-hidden="true">
+                <header className="flex items-start justify-between gap-6 rounded-2xl bg-slate-900 p-6 text-white">
+                  <div className="flex items-center gap-4">
+                    {empresa?.logoUrl ? (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img
+                        src={empresa.logoUrl}
+                        alt=""
+                        className="size-16 rounded-xl bg-white object-contain p-1.5"
+                      />
+                    ) : null}
+                    <div>
+                      <p className="text-xl font-bold tracking-tight">
+                        {empresa?.razonSocial ?? "Taller automotriz"}
+                      </p>
+                      {empresa ? (
+                        <div className="mt-1 space-y-0.5 text-xs text-slate-300">
+                          <p>RUC {empresa.ruc}</p>
+                          <p>{empresa.direccion}</p>
+                          <p>
+                            {empresa.telefono}
+                            {empresa.email ? ` · ${empresa.email}` : ""}
+                          </p>
+                        </div>
+                      ) : null}
+                    </div>
+                  </div>
+                  <div className="shrink-0 text-right">
+                    <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-blue-200">
+                      Documento de servicio
+                    </p>
+                    <h1 className="mt-1 text-2xl font-bold tracking-tight">Orden de trabajo</h1>
+                    <p className="mt-1 font-mono text-lg font-semibold">{orden.numeroOt}</p>
+                    <span className="mt-2 inline-flex rounded-full bg-white/10 px-3 py-1 text-xs font-semibold text-white">
+                      {ESTADO_ORDEN[orden.estado]?.label ?? orden.estado}
+                    </span>
+                  </div>
+                </header>
+
+                <div className="mt-5 grid grid-cols-2 gap-4">
+                  <section className="rounded-xl border border-slate-200 p-4">
+                    <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-slate-500">
+                      Información del cliente
+                    </p>
+                    <p className="mt-2 text-base font-semibold">{cliente?.nombre ?? "—"}</p>
+                    <p className="mt-0.5 text-xs text-slate-600">
+                      {cliente?.tipoDocumento ?? "Documento"}: {cliente?.documento ?? "—"}
+                    </p>
+                    {cliente?.telefono ? (
+                      <p className="mt-1 text-xs text-slate-600">Teléfono: {cliente.telefono}</p>
+                    ) : null}
+                    {cliente?.email ? <p className="mt-1 text-xs text-slate-600">{cliente.email}</p> : null}
+                    {cliente?.direccion ? (
+                      <p className="mt-1 text-xs text-slate-600">{cliente.direccion}</p>
+                    ) : null}
+                  </section>
+                  <section className="rounded-xl border border-slate-200 p-4">
+                    <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-slate-500">Vehículo</p>
+                    <div className="mt-2 flex items-center justify-between gap-3">
+                      <p className="text-base font-semibold">
+                        {vehiculo ? `${vehiculo.marca} ${vehiculo.modelo}` : "—"}
+                      </p>
+                      <span className="rounded-md bg-slate-900 px-2.5 py-1 font-mono text-sm font-bold tracking-wider text-white">
+                        {vehiculo?.placa ?? "—"}
+                      </span>
+                    </div>
+                    <p className="mt-1 text-xs text-slate-600">
+                      Año {vehiculo?.anio ?? "—"}
+                      {vehiculo?.color ? ` · ${vehiculo.color}` : ""}
+                    </p>
+                    {vehiculo?.vinChasis ? (
+                      <p className="mt-1 font-mono text-[10px] text-slate-500">VIN {vehiculo.vinChasis}</p>
+                    ) : null}
+                    {vehiculo?.kilometrajeActual ? (
+                      <p className="mt-1 text-xs text-slate-600">
+                        Kilometraje: {vehiculo.kilometrajeActual.toLocaleString("es-PE")} km
+                      </p>
+                    ) : null}
+                  </section>
+                </div>
+
+                <section className="mt-5 rounded-xl border border-slate-200 p-4">
+                  <div className="grid grid-cols-4 gap-3">
+                    <div>
+                      <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-500">Ingreso</p>
+                      <p className="mt-1 text-sm font-semibold">
+                        {fechaIngreso ? formatDate(new Date(`${fechaIngreso}T12:00:00`)) : "—"}
+                      </p>
+                    </div>
+                    <div>
+                      <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-500">
+                        Entrega estimada
+                      </p>
+                      <p className="mt-1 text-sm font-semibold">
+                        {fechaEntrega ? formatDate(new Date(`${fechaEntrega}T12:00:00`)) : "—"}
+                      </p>
+                    </div>
+                    <div>
+                      <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-500">Registrada</p>
+                      <p className="mt-1 text-sm font-semibold">{orden.fechaRegistro}</p>
+                    </div>
+                    <div>
+                      <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-500">
+                        Cotización origen
+                      </p>
+                      <p className="mt-1 text-sm font-semibold">{orden.cotizacionCodigo ?? "—"}</p>
+                    </div>
+                  </div>
+                </section>
+
+                <table className="mt-6 w-full border-collapse text-sm">
+                  <thead>
+                    <tr className="border-y-2 border-slate-300 text-left text-[10px] font-bold uppercase tracking-wider text-slate-500">
+                      <th className="py-2.5 pr-3">Tipo</th>
+                      <th className="py-2.5 pr-3">Descripción</th>
+                      <th className="py-2.5 pr-3">Asignado / unidad</th>
+                      <th className="py-2.5 pr-3 text-right">Cant.</th>
+                      <th className="py-2.5 pr-3 text-right">P. unitario</th>
+                      <th className="py-2.5 text-right">Importe</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {printLines.map((line, index) => (
+                      <tr key={`${line.tipo}-${index}`} className="border-b border-slate-200">
+                        <td className="py-2.5 pr-3 text-xs text-slate-500">{line.tipo}</td>
+                        <td className="py-2.5 pr-3 font-medium">{line.descripcion}</td>
+                        <td className="py-2.5 pr-3 text-xs text-slate-600">{line.detalle}</td>
+                        <td className="py-2.5 pr-3 text-right tabular-nums">{line.cantidad}</td>
+                        <td className="py-2.5 pr-3 text-right tabular-nums">{money(line.precioUnitario)}</td>
+                        <td className="py-2.5 text-right font-medium tabular-nums">
+                          {money(line.cantidad * line.precioUnitario)}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+
+                <div className="mt-5 flex items-start justify-between gap-8">
+                  <div className="max-w-[55%]">
+                    {observaciones ? (
+                      <section className="rounded-xl bg-slate-50 p-4">
+                        <h2 className="text-[10px] font-bold uppercase tracking-wider text-slate-500">
+                          Observaciones
+                        </h2>
+                        <p className="mt-2 whitespace-pre-wrap text-xs leading-relaxed text-slate-700">
+                          {observaciones}
+                        </p>
+                      </section>
+                    ) : null}
+                  </div>
+                  <section className="w-72 rounded-xl bg-slate-50 p-4">
+                    <div className="flex justify-between py-1 text-xs text-slate-600">
+                      <span>Subtotal</span>
+                      <span>{money(totals.subtotal)}</span>
+                    </div>
+                    <div className="flex justify-between py-1 text-xs text-slate-600">
+                      <span>IGV (18%)</span>
+                      <span>{money(totals.igv)}</span>
+                    </div>
+                    <div className="mt-2 flex justify-between border-t border-slate-300 pt-3 text-base font-bold">
+                      <span>Total</span>
+                      <span>{money(totals.total)}</span>
+                    </div>
+                    <div className="mt-3 flex justify-between text-xs text-slate-600">
+                      <span>Adelanto</span>
+                      <span>{money(Number(adelanto) || 0)}</span>
+                    </div>
+                    <div className="mt-1 flex justify-between text-sm font-semibold">
+                      <span>Saldo pendiente</span>
+                      <span>{money(Math.max(0, totals.total - (Number(adelanto) || 0)))}</span>
+                    </div>
+                  </section>
+                </div>
+
+                <footer className="mt-12 grid grid-cols-2 gap-16 px-8 text-center">
+                  <div className="border-t border-slate-400 pt-2">
+                    <p className="text-xs font-semibold">Recepción del cliente</p>
+                    <p className="mt-1 text-[10px] text-slate-500">Nombre y firma</p>
+                  </div>
+                  <div className="border-t border-slate-400 pt-2">
+                    <p className="text-xs font-semibold">Responsable del taller</p>
+                    <p className="mt-1 text-[10px] text-slate-500">Nombre y firma</p>
+                  </div>
+                </footer>
+              </section>,
+              printRoot,
+            )
+          : null}
       </Modal>
     </>
   );

@@ -4,7 +4,6 @@ import {
   AlertTriangle,
   CalendarDays,
   ClipboardList,
-  Eye,
   Plus,
   ReceiptText,
   SearchX,
@@ -17,7 +16,7 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { FilterForm, SearchField } from "@/components/ui/filter-form";
 import { OrdenFormModal } from "@/components/forms/order-form";
 import { OrdenEstadoSelect } from "@/components/forms/orden-estado-select";
-import { ESTADO_ORDEN, formatDate, formatDateLong, money, num } from "@/lib/format";
+import { ESTADO_ORDEN, formatDate, formatDateLong, money, num, toDateInput } from "@/lib/format";
 import { cn } from "@/lib/cn";
 
 export const metadata = { title: "Órdenes de trabajo" };
@@ -61,6 +60,7 @@ export default async function OrdenesPage({ searchParams }: { searchParams: Sear
     servicios,
     personal,
     items,
+    empresa,
   ] = await Promise.all([
     prisma.ordenTrabajo.findMany({
       where,
@@ -68,8 +68,9 @@ export default async function OrdenesPage({ searchParams }: { searchParams: Sear
       include: {
         cliente: true,
         vehiculo: true,
-        detallesServicios: { include: { servicio: true } },
-        detallesItems: true,
+        cotizacion: { select: { codigo: true } },
+        detallesServicios: { include: { servicio: true, personal: true } },
+        detallesItems: { include: { item: true } },
       },
     }),
     prisma.ordenTrabajo.count(),
@@ -94,20 +95,39 @@ export default async function OrdenesPage({ searchParams }: { searchParams: Sear
       where: { stockActual: { gt: 0 } },
       orderBy: { descripcion: "asc" },
     }),
+    prisma.configuracionEmpresa.findUnique({ where: { id: 1 } }),
   ]);
 
   const clienteOptions = clientes.map((cliente) => ({
     id: cliente.id,
     nombre: cliente.nombreRazonSocial,
     documento: cliente.numeroDocumento,
+    tipoDocumento: cliente.tipoDocumento,
+    telefono: cliente.telefono,
+    email: cliente.email,
+    direccion: cliente.direccion,
     vehiculos: cliente.vehiculos.map((vehiculo) => ({
       id: vehiculo.id,
       placa: vehiculo.placa,
       marca: vehiculo.marca,
       modelo: vehiculo.modelo,
       anio: vehiculo.anioFabricacion,
+      color: vehiculo.color,
+      vinChasis: vehiculo.vinChasis,
+      kilometrajeActual: vehiculo.kilometrajeActual,
     })),
   }));
+
+  const empresaData = empresa
+    ? {
+        razonSocial: empresa.razonSocial,
+        ruc: empresa.ruc,
+        telefono: empresa.telefono,
+        email: empresa.email,
+        direccion: empresa.direccion,
+        logoUrl: empresa.logoUrl,
+      }
+    : null;
 
   const kpis = [
     {
@@ -152,16 +172,19 @@ export default async function OrdenesPage({ searchParams }: { searchParams: Sear
             </Link>
             <OrdenFormModal
               clientes={clienteOptions}
+              empresa={empresaData}
               servicios={servicios.map((servicio) => ({
                 id: servicio.id,
                 codigo: servicio.codigo,
                 nombre: servicio.nombre,
                 precioBase: num(servicio.precioBase),
                 personalDefaultId: servicio.personalDefaultId,
+                activo: servicio.activo,
               }))}
               personal={personal.map((persona) => ({
                 id: persona.id,
                 nombre: `${persona.nombres} ${persona.apellidos}`,
+                activo: persona.activo,
               }))}
               items={items.map((item) => ({
                 id: item.id,
@@ -246,12 +269,55 @@ export default async function OrdenesPage({ searchParams }: { searchParams: Sear
               </thead>
               <tbody>
                 {ordenes.map((orden) => {
-                  const estado = ESTADO_ORDEN[orden.estado];
                   const activa = ["EN_PROCESO", "EN_ESPERA"].includes(orden.estado);
                   const vencida = activa && orden.fechaEntregaEstimada < now;
                   const serviciosResumen =
                     orden.detallesServicios.map((line) => line.servicio.nombre).join(" + ") ||
                     "Sin servicios";
+                  const rowPersonal = new Map(
+                    personal.map((persona) => [
+                      persona.id,
+                      {
+                        id: persona.id,
+                        nombre: `${persona.nombres} ${persona.apellidos}`,
+                        activo: persona.activo,
+                      },
+                    ]),
+                  );
+                  for (const line of orden.detallesServicios) {
+                    if (!rowPersonal.has(line.personalId)) {
+                      rowPersonal.set(line.personalId, {
+                        id: line.personalId,
+                        nombre: `${line.personal.nombres} ${line.personal.apellidos}`,
+                        activo: line.personal.activo,
+                      });
+                    }
+                  }
+                  const rowItems = new Map(
+                    items.map((item) => [
+                      item.id,
+                      {
+                        id: item.id,
+                        codigoSku: item.codigoSku,
+                        descripcion: item.descripcion,
+                        precioVenta: num(item.precioVenta),
+                        unidadMedida: item.unidadMedida,
+                        stockActual: item.stockActual,
+                      },
+                    ]),
+                  );
+                  for (const line of orden.detallesItems) {
+                    if (!rowItems.has(line.itemId)) {
+                      rowItems.set(line.itemId, {
+                        id: line.itemId,
+                        codigoSku: line.item.codigoSku,
+                        descripcion: line.item.descripcion,
+                        precioVenta: num(line.item.precioVenta),
+                        unidadMedida: line.item.unidadMedida,
+                        stockActual: line.item.stockActual,
+                      });
+                    }
+                  }
                   return (
                     <tr key={orden.id}>
                       <td>
@@ -296,14 +362,54 @@ export default async function OrdenesPage({ searchParams }: { searchParams: Sear
                       </td>
                       <td>
                         <div className="flex items-center justify-end gap-1">
-                          <Link
-                            href={`/ordenes/${orden.id}`}
-                            className="btn-icon"
-                            title="Ver detalle de la orden"
-                            aria-label={`Ver ${orden.numeroOt}`}
-                          >
-                            <Eye className="size-4" />
-                          </Link>
+                          <OrdenFormModal
+                            clientes={clienteOptions}
+                            empresa={empresaData}
+                            servicios={servicios.map((servicio) => ({
+                              id: servicio.id,
+                              codigo: servicio.codigo,
+                              nombre: servicio.nombre,
+                              precioBase: num(servicio.precioBase),
+                              personalDefaultId: servicio.personalDefaultId,
+                              activo: servicio.activo,
+                            }))}
+                            personal={[...rowPersonal.values()]}
+                            items={[...rowItems.values()]}
+                            orden={{
+                              id: orden.id,
+                              numeroOt: orden.numeroOt,
+                              fechaRegistro: formatDate(orden.createdAt),
+                              clienteId: orden.clienteId,
+                              vehiculoId: orden.vehiculoId,
+                              fechaIngreso: toDateInput(orden.fechaIngreso),
+                              fechaEntregaEstimada: toDateInput(orden.fechaEntregaEstimada),
+                              estado: orden.estado,
+                              montoAdelanto: num(orden.montoAdelanto),
+                              subtotal: num(orden.subtotal),
+                              igv: num(orden.igv),
+                              total: num(orden.total),
+                              saldoPendiente: num(orden.saldoPendiente),
+                              observaciones: orden.observaciones,
+                              cotizacionCodigo: orden.cotizacion?.codigo ?? null,
+                              detallesServicios: orden.detallesServicios.map((line) => ({
+                                servicioId: line.servicioId,
+                                nombre: line.servicio.nombre,
+                                personalId: line.personalId,
+                                personalNombre: `${line.personal.nombres} ${line.personal.apellidos}`,
+                                cantidad: line.cantidad,
+                                precioUnitario: num(line.precioUnitario),
+                                montoDestajo: num(line.montoDestajo),
+                                destajoLiquidado: line.destajoLiquidado,
+                              })),
+                              detallesItems: orden.detallesItems.map((line) => ({
+                                itemId: line.itemId,
+                                nombre: line.item.descripcion,
+                                unidad: line.item.unidadMedida,
+                                cantidad: line.cantidad,
+                                precioUnitario: num(line.precioUnitario),
+                              })),
+                            }}
+                          />
                         </div>
                       </td>
                     </tr>

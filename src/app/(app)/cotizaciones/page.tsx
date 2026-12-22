@@ -42,7 +42,7 @@ export default async function CotizacionesPage({ searchParams }: { searchParams:
     where.estado = params.estado as (typeof ESTADOS)[number];
   }
 
-  const [cotizaciones, total, autorizadas, convertidas, valorAutorizado, clientes, servicios, items] =
+  const [cotizaciones, total, autorizadas, convertidas, valorAutorizado, clientes, servicios, items, empresa] =
     await Promise.all([
       prisma.cotizacion.findMany({
         where,
@@ -67,12 +67,17 @@ export default async function CotizacionesPage({ searchParams }: { searchParams:
       }),
       prisma.servicioCatalogo.findMany({ where: { activo: true }, orderBy: { nombre: "asc" } }),
       prisma.almacenInventario.findMany({ orderBy: { descripcion: "asc" } }),
+      prisma.configuracionEmpresa.findUnique({ where: { id: 1 } }),
     ]);
 
   const clienteOptions = clientes.map((cliente) => ({
     id: cliente.id,
     nombre: cliente.nombreRazonSocial,
     documento: cliente.numeroDocumento,
+    tipoDocumento: cliente.tipoDocumento,
+    telefono: cliente.telefono,
+    email: cliente.email,
+    direccion: cliente.direccion,
     vehiculos: cliente.vehiculos.map((vehiculo) => ({
       id: vehiculo.id,
       placa: vehiculo.placa,
@@ -81,6 +86,19 @@ export default async function CotizacionesPage({ searchParams }: { searchParams:
       anio: vehiculo.anioFabricacion,
     })),
   }));
+
+  const empresaData = empresa
+    ? {
+        razonSocial: empresa.razonSocial,
+        ruc: empresa.ruc,
+        telefono: empresa.telefono,
+        email: empresa.email,
+        direccion: empresa.direccion,
+        logoUrl: empresa.logoUrl,
+        igvPorcentaje: num(empresa.igvPorcentaje),
+        moneda: empresa.moneda,
+      }
+    : null;
 
   const kpis = [
     {
@@ -121,6 +139,7 @@ export default async function CotizacionesPage({ searchParams }: { searchParams:
         actions={
           <CotizacionFormModal
             clientes={clienteOptions}
+            empresa={empresaData}
             servicios={servicios.map((servicio) => ({
               id: servicio.id,
               codigo: servicio.codigo,
@@ -277,6 +296,7 @@ export default async function CotizacionesPage({ searchParams }: { searchParams:
                         <div className="flex items-center justify-end gap-1">
                           <CotizacionFormModal
                             clientes={clienteOptions}
+                            empresa={empresaData}
                             servicios={servicios.map((servicio) => ({
                               id: servicio.id,
                               codigo: servicio.codigo,
@@ -293,11 +313,15 @@ export default async function CotizacionesPage({ searchParams }: { searchParams:
                             cotizacion={{
                               id: cotizacion.id,
                               codigo: cotizacion.codigo,
+                              fechaEmision: formatDate(cotizacion.fechaEmision),
                               clienteId: cotizacion.clienteId,
                               vehiculoId: cotizacion.vehiculoId,
                               fechaVigencia: toDateInput(cotizacion.fechaVigencia),
                               estado: cotizacion.estado,
                               notas: cotizacion.notas,
+                              subtotal: num(cotizacion.subtotal),
+                              igv: num(cotizacion.igv),
+                              total: num(cotizacion.total),
                               detalles: cotizacion.detalles.map((line) => ({
                                 tipo: line.tipo,
                                 servicioId: line.servicioId,

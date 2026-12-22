@@ -4,26 +4,46 @@ import { useMemo, useState } from "react";
 import { Eye, Plus, ShoppingCart, Trash2, Wrench } from "lucide-react";
 import { Modal } from "@/components/ui/modal";
 import { SubmitButton } from "@/components/ui/submit-button";
+import { PrintButton } from "@/components/ui/print-button";
 import { DatePicker } from "@/components/ui/date-picker";
 import { FieldError, FormFeedback } from "@/components/ui/form-feedback";
 import { createCotizacion, updateCotizacion } from "@/lib/actions/cotizaciones";
 import { useModalAction } from "@/components/forms/use-modal-action";
 import { useQuoteDraftStore } from "@/stores/quote-draft-store";
-import { calcTotals, money, toDateInput } from "@/lib/format";
+import { calcTotals, ESTADO_COTIZACION, formatDate, money, toDateInput } from "@/lib/format";
 import type { OrderFormCliente } from "@/components/forms/order-form";
 
 type Props = {
-  clientes: OrderFormCliente[];
+  clientes: (OrderFormCliente & {
+    tipoDocumento?: string;
+    telefono?: string;
+    email?: string | null;
+    direccion?: string | null;
+  })[];
+  empresa: {
+    razonSocial: string;
+    ruc: string;
+    telefono: string;
+    email: string | null;
+    direccion: string;
+    logoUrl: string | null;
+    igvPorcentaje: number;
+    moneda: string;
+  } | null;
   servicios: { id: string; codigo: string; nombre: string; precioBase: number }[];
   items: { id: string; codigoSku: string; descripcion: string; precioVenta: number; unidadMedida: string }[];
   cotizacion?: {
     id: string;
     codigo: string;
+    fechaEmision: string;
     clienteId: string;
     vehiculoId: string;
     fechaVigencia: string;
     estado: string;
     notas: string | null;
+    subtotal: number;
+    igv: number;
+    total: number;
     detalles: {
       tipo: string;
       servicioId: string | null;
@@ -36,7 +56,7 @@ type Props = {
   defaultOpen?: boolean;
 };
 
-export function CotizacionFormModal({ clientes, servicios, items, cotizacion, defaultOpen }: Props) {
+export function CotizacionFormModal({ clientes, empresa, servicios, items, cotizacion, defaultOpen }: Props) {
   const isEdit = Boolean(cotizacion);
   const hasDetachedDetails = cotizacion?.detalles.some(
     (line) => (line.tipo === "SERVICIO" && !line.servicioId) || (line.tipo === "REPUESTO" && !line.itemId),
@@ -49,9 +69,11 @@ export function CotizacionFormModal({ clientes, servicios, items, cotizacion, de
   });
   const errors = state?.fieldErrors ?? {};
 
+  const initialCliente = clientes.find((item) => item.id === cotizacion?.clienteId) ?? clientes[0];
   const [clienteId, setClienteId] = useState(cotizacion?.clienteId ?? clientes[0]?.id ?? "");
+  const [vehiculoId, setVehiculoId] = useState(cotizacion?.vehiculoId ?? initialCliente?.vehiculos[0]?.id ?? "");
   const cliente = clientes.find((item) => item.id === clienteId);
-  const [vehiculoId, setVehiculoId] = useState(cotizacion?.vehiculoId ?? cliente?.vehiculos[0]?.id ?? "");
+  const vehiculo = cliente?.vehiculos.find((item) => item.id === vehiculoId);
   const [fechaVigencia, setFechaVigencia] = useState(() => {
     if (cotizacion) return cotizacion.fechaVigencia;
     const date = new Date();
@@ -67,6 +89,32 @@ export function CotizacionFormModal({ clientes, servicios, items, cotizacion, de
     () => calcTotals([...draft.servicios, ...draft.items]),
     [draft.servicios, draft.items],
   );
+  const printLines =
+    hasDetachedDetails && cotizacion
+      ? cotizacion.detalles.map((line) => ({
+          tipo: line.tipo === "SERVICIO" ? "Servicio" : "Material",
+          descripcion: line.descripcion,
+          cantidad: line.cantidad,
+          precioUnitario: line.precioUnitario,
+        }))
+      : [
+          ...draft.servicios.map((line) => ({
+            tipo: "Servicio",
+            descripcion: line.nombre,
+            cantidad: line.cantidad,
+            precioUnitario: line.precioUnitario,
+          })),
+          ...draft.items.map((line) => ({
+            tipo: "Material",
+            descripcion: line.nombre,
+            cantidad: line.cantidad,
+            precioUnitario: line.precioUnitario,
+          })),
+        ];
+  const printTotals =
+    isReadOnly && cotizacion
+      ? { subtotal: cotizacion.subtotal, igv: cotizacion.igv, total: cotizacion.total }
+      : totals;
 
   const payload = JSON.stringify({
     clienteId,
@@ -148,6 +196,7 @@ export function CotizacionFormModal({ clientes, servicios, items, cotizacion, de
         }
         size="lg"
       >
+        <>
         <form action={formAction} className="space-y-5">
           {cotizacion ? <input type="hidden" name="id" value={cotizacion.id} /> : null}
           <input type="hidden" name="payload" value={payload} />
@@ -442,6 +491,7 @@ export function CotizacionFormModal({ clientes, servicios, items, cotizacion, de
           </fieldset>
 
           <div className="flex items-center justify-end gap-2 border-t border-outline-variant pt-4">
+            {isEdit ? <PrintButton label="Imprimir / PDF" /> : null}
             <button type="button" className="btn btn-secondary" onClick={() => setOpen(false)}>
               Cancelar
             </button>
@@ -450,6 +500,111 @@ export function CotizacionFormModal({ clientes, servicios, items, cotizacion, de
             ) : null}
           </div>
         </form>
+        {cotizacion ? (
+          <section className="quote-print-document hidden" aria-hidden="true">
+            <header className="flex items-start justify-between gap-6 border-b-2 border-slate-800 pb-5">
+              <div className="flex items-start gap-4">
+                {empresa?.logoUrl ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={empresa.logoUrl} alt="" className="max-h-20 max-w-32 object-contain" />
+                ) : null}
+                <div>
+                  <h1 className="text-xl font-bold">{empresa?.razonSocial ?? "Información de empresa no configurada"}</h1>
+                  {empresa ? (
+                    <div className="mt-1 space-y-0.5 text-xs text-slate-600">
+                      <p>RUC: {empresa.ruc}</p>
+                      <p>{empresa.direccion}</p>
+                      <p>Teléfono: {empresa.telefono}</p>
+                      {empresa.email ? <p>{empresa.email}</p> : null}
+                      <p>IGV configurado: {empresa.igvPorcentaje}% · Moneda: {empresa.moneda}</p>
+                    </div>
+                  ) : null}
+                </div>
+              </div>
+              <div className="shrink-0 text-right">
+                <h2 className="text-2xl font-bold uppercase tracking-wide">Cotización</h2>
+                <p className="mt-1 font-mono text-lg font-semibold">{cotizacion.codigo}</p>
+                <p className="mt-1 text-xs text-slate-600">
+                  Emitida: {cotizacion.fechaEmision}
+                </p>
+              </div>
+            </header>
+
+            <div className="mt-6 grid grid-cols-2 gap-8">
+              <section>
+                <h3 className="mb-2 text-xs font-bold uppercase tracking-wider text-slate-500">Cliente</h3>
+                <p className="font-semibold">{cliente?.nombre ?? "—"}</p>
+                <p className="text-sm text-slate-600">
+                  {cliente?.tipoDocumento ?? "Documento"}: {cliente?.documento ?? "—"}
+                </p>
+                {cliente?.telefono ? <p className="text-sm text-slate-600">Teléfono: {cliente.telefono}</p> : null}
+                {cliente?.email ? <p className="text-sm text-slate-600">{cliente.email}</p> : null}
+                {cliente?.direccion ? <p className="text-sm text-slate-600">{cliente.direccion}</p> : null}
+              </section>
+              <section>
+                <h3 className="mb-2 text-xs font-bold uppercase tracking-wider text-slate-500">Vehículo y vigencia</h3>
+                <p className="font-semibold">
+                  {vehiculo ? `${vehiculo.marca} ${vehiculo.modelo} · ${vehiculo.placa}` : "—"}
+                </p>
+                {vehiculo ? <p className="text-sm text-slate-600">Año: {vehiculo.anio}</p> : null}
+                <p className="mt-1 text-sm text-slate-600">
+                  Vigente hasta: {fechaVigencia ? formatDate(new Date(`${fechaVigencia}T12:00:00`)) : "—"}
+                </p>
+                <p className="text-sm text-slate-600">
+                  Estado: {ESTADO_COTIZACION[estado]?.label ?? estado}
+                </p>
+              </section>
+            </div>
+
+            <table className="mt-7 w-full border-collapse text-sm">
+              <thead>
+                <tr className="border-y border-slate-300 text-left text-xs uppercase tracking-wide text-slate-600">
+                  <th className="py-2 pr-3">Tipo</th>
+                  <th className="py-2 pr-3">Descripción</th>
+                  <th className="py-2 pr-3 text-right">Cantidad</th>
+                  <th className="py-2 pr-3 text-right">Precio unitario</th>
+                  <th className="py-2 text-right">Importe</th>
+                </tr>
+              </thead>
+              <tbody>
+                {printLines.map((line, index) => (
+                  <tr key={`${line.tipo}-${index}`} className="border-b border-slate-200">
+                    <td className="py-2 pr-3 text-slate-600">{line.tipo}</td>
+                    <td className="py-2 pr-3">{line.descripcion}</td>
+                    <td className="py-2 pr-3 text-right tabular-nums">{line.cantidad}</td>
+                    <td className="py-2 pr-3 text-right tabular-nums">{money(line.precioUnitario)}</td>
+                    <td className="py-2 text-right tabular-nums">
+                      {money(line.cantidad * line.precioUnitario)}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+
+            <div className="mt-5 ml-auto w-64 space-y-1 text-sm">
+              <div className="flex justify-between">
+                <span>Subtotal</span>
+                <span>{money(printTotals.subtotal)}</span>
+              </div>
+              <div className="flex justify-between">
+                <span>IGV</span>
+                <span>{money(printTotals.igv)}</span>
+              </div>
+              <div className="flex justify-between border-t border-slate-400 pt-2 text-base font-bold">
+                <span>Total</span>
+                <span>{money(printTotals.total)}</span>
+              </div>
+            </div>
+
+            {notas ? (
+              <section className="mt-7 border-t border-slate-200 pt-4">
+                <h3 className="text-xs font-bold uppercase tracking-wider text-slate-500">Notas y condiciones</h3>
+                <p className="mt-1 whitespace-pre-wrap text-sm">{notas}</p>
+              </section>
+            ) : null}
+          </section>
+        ) : null}
+        </>
       </Modal>
     </>
   );

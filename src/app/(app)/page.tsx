@@ -8,6 +8,7 @@ import {
   CheckCircle2,
   ClipboardList,
   Clock3,
+  FileText,
   PackageX,
   Plus,
   ReceiptText,
@@ -23,7 +24,7 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { DatePicker } from "@/components/ui/date-picker";
 import {
   ESTADO_BAHIA,
-  ESTADO_ORDEN,
+  ESTADO_COTIZACION,
   formatDate,
   formatDateLong,
   money,
@@ -48,7 +49,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Se
     expenses,
     openBalance,
     statusGroups,
-    recentOrders,
+    recentQuotes,
     bays,
     lowStock,
     overdueCount,
@@ -73,15 +74,12 @@ export default async function DashboardPage({ searchParams }: { searchParams: Se
       where: { ...wherePeriod, estado: { not: "ANULADA" } },
       _count: { _all: true },
     }),
-    prisma.ordenTrabajo.findMany({
-      where: { estado: { not: "ANULADA" } },
-      orderBy: { fechaIngreso: "desc" },
+    prisma.cotizacion.findMany({
+      orderBy: { fechaEmision: "desc" },
       take: 7,
       include: {
         cliente: true,
         vehiculo: true,
-        detallesServicios: { include: { servicio: true } },
-        bahia: true,
       },
     }),
     prisma.bahiaTrabajo.findMany({
@@ -290,24 +288,24 @@ export default async function DashboardPage({ searchParams }: { searchParams: Se
         <section className="card overflow-hidden">
           <div className="flex flex-col gap-2 border-b border-outline-variant px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex items-center gap-2">
-              <h2 className="card-title">Órdenes de trabajo recientes</h2>
+              <h2 className="card-title">Cotizaciones recientes</h2>
               <span className="rounded-full bg-surface-container-low px-2 py-0.5 text-[11px] font-medium text-on-surface-variant">
-                {ordersInPeriod} en el periodo
+                Últimas {recentQuotes.length}
               </span>
             </div>
-            <Link href="/ordenes" className="inline-flex items-center gap-1 text-xs font-semibold text-primary hover:underline">
+            <Link href="/cotizaciones" className="inline-flex items-center gap-1 text-xs font-semibold text-primary hover:underline">
               Ver todas <ArrowRight className="size-3.5" />
             </Link>
           </div>
 
-          {recentOrders.length === 0 ? (
+          {recentQuotes.length === 0 ? (
             <EmptyState
-              icon={<ClipboardList className="size-5" />}
-              title="Sin órdenes en este periodo"
-              description="Genera una nueva orden de trabajo para comenzar a operar."
+              icon={<FileText className="size-5" />}
+              title="Sin cotizaciones"
+              description="Prepara una nueva cotización para tu cliente."
               action={
-                <Link href="/ordenes?nueva=1" className="btn btn-primary btn-sm">
-                  <Plus className="size-4" /> Nueva orden
+                <Link href="/cotizaciones?nueva=1" className="btn btn-primary btn-sm">
+                  <Plus className="size-4" /> Nueva cotización
                 </Link>
               }
             />
@@ -316,45 +314,33 @@ export default async function DashboardPage({ searchParams }: { searchParams: Se
               <table className="data-table">
                 <thead>
                   <tr>
-                    <th>N.º de orden</th>
-                    <th>Placa</th>
+                    <th>Cotización</th>
                     <th>Cliente</th>
-                    <th>Servicio</th>
-                    <th>Entrega est.</th>
+                    <th>Vehículo</th>
+                    <th>Emisión</th>
+                    <th className="text-right">Total</th>
                     <th>Estado</th>
                     <th />
                   </tr>
                 </thead>
                 <tbody>
-                  {recentOrders.map((orden) => {
-                    const estado = ESTADO_ORDEN[orden.estado];
-                    const overdue =
-                      ["EN_PROCESO", "EN_ESPERA"].includes(orden.estado) &&
-                      orden.fechaEntregaEstimada < new Date();
-                    const service =
-                      orden.detallesServicios.map((line) => line.servicio.nombre).join(" + ") || "Sin servicios";
+                  {recentQuotes.map((cotizacion) => {
+                    const estado = ESTADO_COTIZACION[cotizacion.estado];
                     return (
-                      <tr key={orden.id}>
+                      <tr key={cotizacion.id}>
                         <td>
-                          <Link href={`/ordenes/${orden.id}`} className="font-semibold text-primary hover:underline">
-                            {orden.numeroOt}
+                          <Link href={`/cotizaciones?q=${encodeURIComponent(cotizacion.codigo)}`} className="font-mono text-xs font-semibold text-primary hover:underline">
+                            {cotizacion.codigo}
                           </Link>
                         </td>
+                        <td className="max-w-[190px] truncate">{cotizacion.cliente.nombreRazonSocial}</td>
                         <td>
                           <span className="inline-flex rounded bg-slate-900 px-2 py-0.5 font-mono text-[11px] font-semibold tracking-wide text-white">
-                            {orden.vehiculo.placa}
+                            {cotizacion.vehiculo.placa}
                           </span>
                         </td>
-                        <td className="max-w-[190px] truncate">{orden.cliente.nombreRazonSocial}</td>
-                        <td className="max-w-[220px] truncate text-on-surface-variant">{service}</td>
-                        <td>
-                          <span className={cn(overdue && "font-medium text-danger")}>
-                            {formatDate(orden.fechaEntregaEstimada)}
-                          </span>
-                          {overdue ? (
-                            <span className="mt-0.5 block text-[10px] font-medium text-danger">Vencida</span>
-                          ) : null}
-                        </td>
+                        <td>{formatDate(cotizacion.fechaEmision)}</td>
+                        <td className="text-right font-medium tabular-nums">{money(cotizacion.total)}</td>
                         <td>
                           <Badge tone={estado.tone} dot>
                             {estado.label}
@@ -362,9 +348,9 @@ export default async function DashboardPage({ searchParams }: { searchParams: Se
                         </td>
                         <td>
                           <Link
-                            href={`/ordenes/${orden.id}`}
+                            href={`/cotizaciones?q=${encodeURIComponent(cotizacion.codigo)}`}
                             className="btn-icon ml-auto"
-                            aria-label={`Ver ${orden.numeroOt}`}
+                            aria-label={`Ver ${cotizacion.codigo}`}
                           >
                             <ArrowRight className="size-4" />
                           </Link>
@@ -379,37 +365,6 @@ export default async function DashboardPage({ searchParams }: { searchParams: Se
         </section>
 
         <div className="space-y-6">
-          <section className="card p-5">
-            <div className="mb-4 flex items-center justify-between">
-              <h2 className="card-title">Ocupación de bahías</h2>
-              <Link href="/programacion" className="text-xs font-semibold text-primary hover:underline">
-                Programación
-              </Link>
-            </div>
-            <div className="space-y-2.5">
-              {bays.map((bahia) => {
-                const estado = ESTADO_BAHIA[bahia.estado];
-                const orden = bahia.ordenes[0];
-                return (
-                  <div key={bahia.id} className="flex items-start gap-3 rounded-lg border border-outline-variant/70 p-3">
-                    <div className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-surface-container-low text-[11px] font-bold text-on-surface-variant">
-                      {bahia.codigo}
-                    </div>
-                    <div className="min-w-0 flex-1">
-                      <div className="flex items-center justify-between gap-2">
-                        <p className="truncate text-xs font-semibold text-on-surface">{bahia.nombre}</p>
-                        <Badge tone={estado.tone}>{estado.label}</Badge>
-                      </div>
-                      <p className="mt-0.5 truncate text-[11px] text-on-surface-variant">
-                        {orden ? `${orden.numeroOt} · ${orden.vehiculo.placa}` : "Sin orden asignada"}
-                      </p>
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          </section>
-
           <section className="card p-5">
             <h2 className="card-title mb-4">Requieren atención</h2>
             <div className="space-y-2.5 text-sm">

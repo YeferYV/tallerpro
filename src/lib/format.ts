@@ -105,12 +105,6 @@ export const ESTADO_GASTO: Record<string, EstadoBadge> = {
   PENDIENTE: { label: "Pendiente", tone: "warning" as const },
 };
 
-export const ESTADO_BAHIA: Record<string, EstadoBadge> = {
-  DISPONIBLE: { label: "Disponible", tone: "success" as const },
-  OCUPADA: { label: "Ocupada", tone: "info" as const },
-  EN_MANTENIMIENTO: { label: "Mantenimiento", tone: "warning" as const },
-};
-
 export const ESTADO_ASISTENCIA = {
   SIN_REGISTRAR: { label: "Sin registrar", tone: "neutral" as const },
   PRESENTE: { label: "Presente", tone: "success" as const },

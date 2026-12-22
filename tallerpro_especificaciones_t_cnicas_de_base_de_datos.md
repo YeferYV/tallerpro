@@ -74,18 +74,7 @@ Gestiona las credenciales de inicio de sesión y roles administrativos y de plan
 
 ---
 
-### 2.4. Tabla: `bahias_trabajo` (Infraestructura de Planta)
-| Columna | Tipo de Dato | Nulo | Descripción / Regla |
-| :--- | :--- | :--- | :--- |
-| `id` | `SMALLINT AUTO_INCREMENT` | PK | Identificador de bahía |
-| `codigo` | `VARCHAR(10)` | NO | B1, B2, B3, B4, B5 |
-| `nombre` | `VARCHAR(100)` | NO | "Elevador 1 - Planchado", "Cabina Horno A - Pintura", etc. |
-| `especialidad` | `VARCHAR(80)` | NO | Planchado, Pintura, Desmontaje, Alineación, Detailing |
-| `estado` | `ENUM('DISPONIBLE', 'OCUPADA', 'EN_MANTENIMIENTO')` | NO | Estado físico operativo |
-
----
-
-### 2.5. Tabla: `cotizaciones` (Presupuestos Previos)
+### 2.4. Tabla: `cotizaciones` (Presupuestos Previos)
 | Columna | Tipo de Dato | Nulo | Descripción / Regla |
 | :--- | :--- | :--- | :--- |
 | `id` | `UUID` / `BIGINT AUTO_INCREMENT` | PK | Identificador de cotización |
@@ -101,7 +90,7 @@ Gestiona las credenciales de inicio de sesión y roles administrativos y de plan
 
 ---
 
-### 2.6. Tabla: `ordenes_trabajo` (OTs Activas e Históricas)
+### 2.5. Tabla: `ordenes_trabajo` (OTs Activas e Históricas)
 | Columna | Tipo de Dato | Nulo | Descripción / Regla |
 | :--- | :--- | :--- | :--- |
 | `id` | `UUID` / `BIGINT AUTO_INCREMENT` | PK | Identificador de orden |
@@ -109,7 +98,6 @@ Gestiona las credenciales de inicio de sesión y roles administrativos y de plan
 | `cotizacion_id` | `UUID` / `BIGINT` | SÍ | FK opcional → `cotizaciones(id)` |
 | `cliente_id` | `UUID` / `BIGINT` | NO | FK → `clientes(id)` |
 | `vehiculo_id` | `UUID` / `BIGINT` | NO | FK → `vehiculos(id)` |
-| `bahia_id` | `SMALLINT` | SÍ | FK → `bahias_trabajo(id)` |
 | `fecha_ingreso` | `TIMESTAMP WITH TIME ZONE` | NO | Fecha real de ingreso al taller |
 | `fecha_entrega_estimada`| `TIMESTAMP WITH TIME ZONE` | NO | Compromiso de entrega pactado |
 | `fecha_entrega_real` | `TIMESTAMP WITH TIME ZONE` | SÍ | Fecha en que el vehículo sale entregado |
@@ -123,7 +111,7 @@ Gestiona las credenciales de inicio de sesión y roles administrativos y de plan
 
 ---
 
-### 2.7. Tabla: `personal` (Colaboradores y Técnicos)
+### 2.6. Tabla: `personal` (Colaboradores y Técnicos)
 | Columna | Tipo de Dato | Nulo | Descripción / Regla |
 | :--- | :--- | :--- | :--- |
 | `id` | `UUID` / `BIGINT AUTO_INCREMENT` | PK | Identificador del empleado |
@@ -139,7 +127,7 @@ Gestiona las credenciales de inicio de sesión y roles administrativos y de plan
 
 ---
 
-### 2.8. Tabla: `asistencia_personal` (Control de Asistencia Diaria)
+### 2.7. Tabla: `asistencia_personal` (Control de Asistencia Diaria)
 | Columna | Tipo de Dato | Nulo | Descripción / Regla |
 | :--- | :--- | :--- | :--- |
 | `id` | `BIGINT AUTO_INCREMENT` | PK | Identificador de marcaje |
@@ -153,7 +141,7 @@ Gestiona las credenciales de inicio de sesión y roles administrativos y de plan
 
 ---
 
-### 2.9. Tabla: `proveedores` (Suministros y Repuestos)
+### 2.8. Tabla: `proveedores` (Suministros y Repuestos)
 | Columna | Tipo de Dato | Nulo | Descripción / Regla |
 | :--- | :--- | :--- | :--- |
 | `id` | `UUID` / `BIGINT AUTO_INCREMENT` | PK | Identificador de proveedor |
@@ -167,7 +155,7 @@ Gestiona las credenciales de inicio de sesión y roles administrativos y de plan
 
 ---
 
-### 2.10. Tabla: `almacen_inventario` (Repuestos e Insumos)
+### 2.9. Tabla: `almacen_inventario` (Repuestos e Insumos)
 | Columna | Tipo de Dato | Nulo | Descripción / Regla |
 | :--- | :--- | :--- | :--- |
 | `id` | `UUID` / `BIGINT AUTO_INCREMENT` | PK | Identificador del ítem |
@@ -184,7 +172,7 @@ Gestiona las credenciales de inicio de sesión y roles administrativos y de plan
 
 ---
 
-### 2.11. Tabla: `servicios_catalogo` (Maestro de Servicios)
+### 2.10. Tabla: `servicios_catalogo` (Maestro de Servicios)
 | Columna | Tipo de Dato | Nulo | Descripción / Regla |
 | :--- | :--- | :--- | :--- |
 | `id` | `UUID` / `BIGINT AUTO_INCREMENT` | PK | Identificador del servicio |
@@ -197,7 +185,7 @@ Gestiona las credenciales de inicio de sesión y roles administrativos y de plan
 
 ---
 
-### 2.12. Tabla: `orden_detalle_servicios` (Líneas de Servicios en OT)
+### 2.11. Tabla: `orden_detalle_servicios` (Líneas de Servicios en OT)
 | Columna | Tipo de Dato | Nulo | Descripción / Regla |
 | :--- | :--- | :--- | :--- |
 | `id` | `BIGINT AUTO_INCREMENT` | PK | Identificador de detalle |
@@ -211,7 +199,7 @@ Gestiona las credenciales de inicio de sesión y roles administrativos y de plan
 
 ---
 
-### 2.13. Tabla: `gastos_salidas` (Flujo de Caja de Egresos)
+### 2.12. Tabla: `gastos_salidas` (Flujo de Caja de Egresos)
 | Columna | Tipo de Dato | Nulo | Descripción / Regla |
 | :--- | :--- | :--- | :--- |
 | `id` | `UUID` / `BIGINT AUTO_INCREMENT` | PK | Identificador de egreso |

@@ -41,8 +41,6 @@ async function main() {
   await prisma.cuentaBancaria.deleteMany();
   await prisma.configuracionEmpresa.deleteMany();
   await prisma.usuario.deleteMany();
-  await prisma.bahiaTrabajo.deleteMany();
-
   console.log("→ Usuarios y configuración…");
   const passwordHash = await hash(DEMO_PASSWORD, 12);
   const usuarios: { nombre: string; email: string; rol: RolUsuario; telefono?: string }[] = [
@@ -93,17 +91,6 @@ async function main() {
       },
     ],
   });
-
-  console.log("→ Bahías…");
-  const bahias = await Promise.all(
-    [
-      { codigo: "B1", nombre: "Elevador 1 · Planchado", especialidad: "Planchado", estado: "OCUPADA" as const },
-      { codigo: "B2", nombre: "Cabina Horno A · Pintura", especialidad: "Pintura", estado: "OCUPADA" as const },
-      { codigo: "B3", nombre: "Bahía de Desmontaje", especialidad: "Desmontaje", estado: "OCUPADA" as const },
-      { codigo: "B4", nombre: "Alineación y Balanceo", especialidad: "Alineación", estado: "DISPONIBLE" as const },
-      { codigo: "B5", nombre: "Detailing y Entrega", especialidad: "Detailing", estado: "EN_MANTENIMIENTO" as const },
-    ].map((bahia) => prisma.bahiaTrabajo.create({ data: bahia })),
-  );
 
   console.log("→ Personal…");
   const personalData = [
@@ -496,7 +483,6 @@ async function main() {
     clientIndex: number;
     serviceIndexes: number[];
     itemIndexes: number[];
-    bayIndex?: number;
     adelantoPct: number;
     liquidated: boolean;
   };
@@ -526,11 +512,10 @@ async function main() {
     { status: "FINALIZADA", daysAgo: 14, estimateDays: 5, clientIndex: 3, serviceIndexes: [5], itemIndexes: [2], adelantoPct: 0.5, liquidated: false },
     { status: "ENTREGADA", daysAgo: 22, estimateDays: 7, clientIndex: 4, serviceIndexes: [3, 7], itemIndexes: [], adelantoPct: 0.5, liquidated: true },
     { status: "ENTREGADA", daysAgo: 10, estimateDays: 4, clientIndex: 5, serviceIndexes: [2], itemIndexes: [9], adelantoPct: 1, liquidated: false },
-    // Activas en bahía.
-    { status: "EN_PROCESO", daysAgo: 8, estimateDays: 10, clientIndex: 1, serviceIndexes: [1, 0], itemIndexes: [0, 4], bayIndex: 0, adelantoPct: 0.4, liquidated: false },
-    { status: "EN_PROCESO", daysAgo: 6, estimateDays: 9, clientIndex: 6, serviceIndexes: [3, 2], itemIndexes: [1], bayIndex: 1, adelantoPct: 0.3, liquidated: false },
-    { status: "EN_PROCESO", daysAgo: 5, estimateDays: 8, clientIndex: 2, serviceIndexes: [6], itemIndexes: [], bayIndex: 2, adelantoPct: 0.5, liquidated: false },
-    { status: "EN_PROCESO", daysAgo: 4, estimateDays: 7, clientIndex: 7, serviceIndexes: [5, 4], itemIndexes: [2, 5], bayIndex: 3, adelantoPct: 0.25, liquidated: false },
+    { status: "EN_PROCESO", daysAgo: 8, estimateDays: 10, clientIndex: 1, serviceIndexes: [1, 0], itemIndexes: [0, 4], adelantoPct: 0.4, liquidated: false },
+    { status: "EN_PROCESO", daysAgo: 6, estimateDays: 9, clientIndex: 6, serviceIndexes: [3, 2], itemIndexes: [1], adelantoPct: 0.3, liquidated: false },
+    { status: "EN_PROCESO", daysAgo: 5, estimateDays: 8, clientIndex: 2, serviceIndexes: [6], itemIndexes: [], adelantoPct: 0.5, liquidated: false },
+    { status: "EN_PROCESO", daysAgo: 4, estimateDays: 7, clientIndex: 7, serviceIndexes: [5, 4], itemIndexes: [2, 5], adelantoPct: 0.25, liquidated: false },
     { status: "EN_PROCESO", daysAgo: 3, estimateDays: 6, clientIndex: 4, serviceIndexes: [0], itemIndexes: [1], adelantoPct: 0.4, liquidated: false },
     { status: "EN_ESPERA", daysAgo: 2, estimateDays: 12, clientIndex: 5, serviceIndexes: [1], itemIndexes: [3], adelantoPct: 0.2, liquidated: false },
     { status: "EN_ESPERA", daysAgo: 1, estimateDays: 14, clientIndex: 2, serviceIndexes: [7, 2], itemIndexes: [], adelantoPct: 0, liquidated: false },
@@ -588,7 +573,6 @@ async function main() {
         numeroOt,
         clienteId: cliente.id,
         vehiculoId: vehiculo.id,
-        bahiaId: plan.bayIndex !== undefined ? bahias[plan.bayIndex].id : null,
         fechaIngreso,
         fechaEntregaEstimada,
         fechaEntregaReal,

@@ -5,7 +5,6 @@ import { prisma } from "@/lib/prisma";
 import { actionError, actionOk, type ActionResult } from "@/lib/action-result";
 import {
   adelantoSchema,
-  idSchema,
   ordenItemSchema,
   ordenPayloadSchema,
   ordenServicioSchema,
@@ -110,7 +109,6 @@ export async function createOrden(_prev: ActionResult | null, formData: FormData
           numeroOt,
           clienteId: data.clienteId,
           vehiculoId: data.vehiculoId,
-          bahiaId: data.bahiaId,
           fechaIngreso: data.fechaIngreso,
           fechaEntregaEstimada: data.fechaEntregaEstimada,
           estado: "EN_PROCESO",
@@ -157,10 +155,6 @@ export async function createOrden(_prev: ActionResult | null, formData: FormData
         });
       }
 
-      if (data.bahiaId) {
-        await tx.bahiaTrabajo.update({ where: { id: data.bahiaId }, data: { estado: "OCUPADA" } });
-      }
-
       return { id: orden.id, numeroOt: orden.numeroOt };
     });
 
@@ -193,13 +187,6 @@ export async function updateOrdenEstado(ordenId: string, estado: string): Promis
         },
       });
 
-      if (orden.bahiaId) {
-        const liberar = parsed.data.estado === "ENTREGADA" || parsed.data.estado === "ANULADA";
-        await tx.bahiaTrabajo.update({
-          where: { id: orden.bahiaId },
-          data: { estado: liberar ? "DISPONIBLE" : "OCUPADA" },
-        });
-      }
     });
 
     refreshAll();
@@ -324,30 +311,6 @@ export async function addItemToOrden(_prev: ActionResult | null, formData: FormD
     return actionOk("Material agregado a la orden.");
   } catch (error) {
     return actionError(prismaMessage(error, "No se pudo agregar el material."));
-  }
-}
-
-export async function reasignarBahia(ordenId: string, bahiaId: number | null): Promise<ActionResult> {
-  await requireSession();
-  const parsed = idSchema.safeParse(ordenId);
-  if (!parsed.success) return actionError("Orden inválida.");
-
-  try {
-    await prisma.$transaction(async (tx) => {
-      const orden = await tx.ordenTrabajo.findUnique({ where: { id: parsed.data } });
-      if (!orden) throw new Error("La orden ya no existe.");
-      if (orden.bahiaId) {
-        await tx.bahiaTrabajo.update({ where: { id: orden.bahiaId }, data: { estado: "DISPONIBLE" } });
-      }
-      await tx.ordenTrabajo.update({ where: { id: orden.id }, data: { bahiaId } });
-      if (bahiaId) {
-        await tx.bahiaTrabajo.update({ where: { id: bahiaId }, data: { estado: "OCUPADA" } });
-      }
-    });
-    refreshAll();
-    return actionOk("Bahía reasignada.");
-  } catch (error) {
-    return actionError(prismaMessage(error, "No se pudo reasignar la bahía."));
   }
 }
 

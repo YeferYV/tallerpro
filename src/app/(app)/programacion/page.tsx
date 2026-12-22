@@ -1,12 +1,8 @@
 import Link from "next/link";
-import { ChevronLeft, ChevronRight, CalendarDays, Wrench, Plus, CircleDot } from "lucide-react";
+import { ChevronLeft, ChevronRight, CalendarDays, Wrench, Plus } from "lucide-react";
 import { prisma } from "@/lib/prisma";
 import { PageHeader } from "@/components/ui/page-header";
-import { Badge } from "@/components/ui/badge";
 import {
-  ESTADO_BAHIA,
-  ESTADO_ORDEN,
-  formatDate,
   money,
   toDateInput,
 } from "@/lib/format";
@@ -61,8 +57,7 @@ export default async function ProgramacionPage({ searchParams }: { searchParams:
     .format(monthStart)
     .replace(/^./, (char) => char.toUpperCase());
 
-  const [ordenes, bahias] = await Promise.all([
-    prisma.ordenTrabajo.findMany({
+  const ordenes = await prisma.ordenTrabajo.findMany({
       where: {
         fechaEntregaEstimada: { gte: monthStart, lt: nextMonthStart },
         estado: { not: "ANULADA" },
@@ -70,24 +65,11 @@ export default async function ProgramacionPage({ searchParams }: { searchParams:
       include: {
         cliente: true,
         vehiculo: true,
-        bahia: true,
         detallesServicios: { include: { servicio: true } },
         detallesItems: true,
       },
       orderBy: { fechaEntregaEstimada: "asc" },
-    }),
-    prisma.bahiaTrabajo.findMany({
-      orderBy: { id: "asc" },
-      include: {
-        ordenes: {
-          where: { estado: { in: ["EN_PROCESO", "EN_ESPERA"] } },
-          include: { vehiculo: true, cliente: true, detallesServicios: { include: { servicio: true } } },
-          orderBy: { fechaEntregaEstimada: "asc" },
-          take: 1,
-        },
-      },
-    }),
-  ]);
+    });
 
   const eventsByDay = new Map<string, typeof ordenes>();
   for (const orden of ordenes) {
@@ -116,8 +98,6 @@ export default async function ProgramacionPage({ searchParams }: { searchParams:
   }
   const monthTotal = ordenes.length;
   const monthSales = ordenes.reduce((acc, orden) => acc + Number(orden.total), 0);
-  const activeBays = bahias.filter((bahia) => bahia.ordenes.length > 0).length;
-
   return (
     <div className="space-y-6">
       <PageHeader
@@ -265,57 +245,7 @@ export default async function ProgramacionPage({ searchParams }: { searchParams:
         </div>
       </section>
 
-      <div className="grid grid-cols-1 gap-6 xl:grid-cols-[1.45fr_1fr]">
-        <section className="card overflow-hidden">
-          <div className="flex items-center justify-between border-b border-outline-variant px-5 py-4">
-            <div>
-              <h2 className="card-title">Ocupación de bahías</h2>
-              <p className="mt-0.5 text-xs text-on-surface-variant">
-                {activeBays} de {bahias.length} bahías con trabajo activo
-              </p>
-            </div>
-            <Badge tone={activeBays === bahias.length ? "warning" : "success"} dot>
-              {activeBays === bahias.length ? "Taller lleno" : "Con capacidad"}
-            </Badge>
-          </div>
-          <div className="divide-y divide-outline-variant/70">
-            {bahias.map((bahia) => {
-              const estado = ESTADO_BAHIA[bahia.estado];
-              const orden = bahia.ordenes[0];
-              return (
-                <div key={bahia.id} className="flex flex-col gap-2 px-5 py-3.5 sm:flex-row sm:items-center">
-                  <div className="flex min-w-0 flex-1 items-center gap-3">
-                    <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-surface-container-low text-[11px] font-bold text-on-surface-variant">
-                      {bahia.codigo}
-                    </span>
-                    <div className="min-w-0">
-                      <p className="truncate text-sm font-semibold text-on-surface">{bahia.nombre}</p>
-                      <p className="truncate text-[11px] text-on-surface-variant">{bahia.especialidad}</p>
-                    </div>
-                  </div>
-                  <div className="flex min-w-0 flex-1 items-center justify-between gap-3 sm:justify-end">
-                    {orden ? (
-                      <Link href={`/ordenes/${orden.id}`} className="min-w-0 text-right group">
-                        <p className="truncate text-xs font-medium text-on-surface group-hover:text-primary">
-                          {orden.numeroOt} · {orden.vehiculo.placa}
-                        </p>
-                        <p className="truncate text-[10px] text-on-surface-variant">
-                          {orden.cliente.nombreRazonSocial} · entrega {formatDate(orden.fechaEntregaEstimada)}
-                        </p>
-                      </Link>
-                    ) : (
-                      <span className="inline-flex items-center gap-1 text-[11px] text-on-surface-variant">
-                        <CircleDot className="size-3" /> Sin orden asignada
-                      </span>
-                    )}
-                    <Badge tone={estado.tone}>{estado.label}</Badge>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        </section>
-
+      <div className="grid grid-cols-1 gap-6">
         <section className="card overflow-hidden">
           <div className="border-b border-outline-variant px-5 py-4">
             <h2 className="card-title">Resumen de {monthLabel.toLowerCase()}</h2>

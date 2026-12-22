@@ -37,11 +37,10 @@ type Props = {
     unidadMedida: string;
     stockActual: number;
   }[];
-  bahias: { id: number; codigo: string; nombre: string; estado: string }[];
   defaultOpen?: boolean;
 };
 
-export function OrdenFormModal({ clientes, servicios, personal, items, bahias, defaultOpen }: Props) {
+export function OrdenFormModal({ clientes, servicios, personal, items, defaultOpen }: Props) {
   const draft = useOrderDraftStore();
   const { open, setOpen, state, formAction } = useModalAction(createOrden, {
     defaultOpen,
@@ -56,7 +55,6 @@ export function OrdenFormModal({ clientes, servicios, personal, items, bahias, d
   const [clienteId, setClienteId] = useState(clientes[0]?.id ?? "");
   const cliente = clientes.find((item) => item.id === clienteId);
   const [vehiculoId, setVehiculoId] = useState(cliente?.vehiculos[0]?.id ?? "");
-  const [bahiaId, setBahiaId] = useState("");
   const [fechaIngreso, setFechaIngreso] = useState(toDateInput(new Date()));
   const [fechaEntrega, setFechaEntrega] = useState(() => {
     const date = new Date();
@@ -76,7 +74,6 @@ export function OrdenFormModal({ clientes, servicios, personal, items, bahias, d
   const payload = JSON.stringify({
     clienteId,
     vehiculoId,
-    bahiaId: bahiaId ? Number(bahiaId) : undefined,
     fechaIngreso,
     fechaEntregaEstimada: fechaEntrega,
     montoAdelanto: Number(adelanto) || 0,
@@ -209,25 +206,6 @@ export function OrdenFormModal({ clientes, servicios, personal, items, bahias, d
                 onChange={setFechaEntrega}
                 className="input"
               />
-            </div>
-            <div>
-              <label className="field-label" htmlFor="bahia">
-                Bahía de trabajo
-              </label>
-              <select
-                id="bahia"
-                value={bahiaId}
-                onChange={(event) => setBahiaId(event.target.value)}
-                className="select"
-              >
-                <option value="">Sin asignar</option>
-                {bahias.map((bahia) => (
-                  <option key={bahia.id} value={bahia.id}>
-                    {bahia.codigo} · {bahia.nombre}
-                    {bahia.estado === "OCUPADA" ? " (ocupada)" : ""}
-                  </option>
-                ))}
-              </select>
             </div>
             <div>
               <label className="field-label" htmlFor="adelanto">

@@ -61,7 +61,6 @@ export default async function OrdenesPage({ searchParams }: { searchParams: Sear
     servicios,
     personal,
     items,
-    bahias,
   ] = await Promise.all([
     prisma.ordenTrabajo.findMany({
       where,
@@ -69,7 +68,6 @@ export default async function OrdenesPage({ searchParams }: { searchParams: Sear
       include: {
         cliente: true,
         vehiculo: true,
-        bahia: true,
         detallesServicios: { include: { servicio: true } },
         detallesItems: true,
       },
@@ -96,7 +94,6 @@ export default async function OrdenesPage({ searchParams }: { searchParams: Sear
       where: { stockActual: { gt: 0 } },
       orderBy: { descripcion: "asc" },
     }),
-    prisma.bahiaTrabajo.findMany({ orderBy: { id: "asc" } }),
   ]);
 
   const clienteOptions = clientes.map((cliente) => ({
@@ -173,12 +170,6 @@ export default async function OrdenesPage({ searchParams }: { searchParams: Sear
                 precioVenta: num(item.precioVenta),
                 unidadMedida: item.unidadMedida,
                 stockActual: item.stockActual,
-              }))}
-              bahias={bahias.map((bahia) => ({
-                id: bahia.id,
-                codigo: bahia.codigo,
-                nombre: bahia.nombre,
-                estado: bahia.estado,
               }))}
               defaultOpen={params.nueva === "1"}
             />
@@ -270,9 +261,6 @@ export default async function OrdenesPage({ searchParams }: { searchParams: Sear
                         >
                           {orden.numeroOt}
                         </Link>
-                        {orden.bahia ? (
-                          <p className="mt-1 text-[10px] text-on-surface-variant">{orden.bahia.codigo}</p>
-                        ) : null}
                       </td>
                       <td>
                         <span className="inline-flex rounded bg-slate-900 px-2 py-0.5 font-mono text-[11px] font-semibold tracking-wide text-white">

@@ -100,22 +100,6 @@ model Vehiculo {
 }
 
 // ─────────────────────────────────────────────────────────────
-// 2.4 bahias_trabajo
-// ─────────────────────────────────────────────────────────────
-
-model BahiaTrabajo {
-  id          Int          @id @default(autoincrement())
-  codigo      String       @unique
-  nombre      String
-  especialidad String
-  estado      String  @default("DISPONIBLE")
-
-  ordenes OrdenTrabajo[]
-
-  @@map("bahias_trabajo")
-}
-
-// ─────────────────────────────────────────────────────────────
 // 2.5 cotizaciones (+ detalle, extensión necesaria para líneas)
 // ─────────────────────────────────────────────────────────────
 
@@ -169,7 +153,6 @@ model OrdenTrabajo {
   cotizacionId         String?     @unique @map("cotizacion_id")
   clienteId            String      @map("cliente_id")
   vehiculoId           String      @map("vehiculo_id")
-  bahiaId              Int?        @map("bahia_id")
   fechaIngreso         DateTime    @default(now()) @map("fecha_ingreso")
   fechaEntregaEstimada DateTime    @map("fecha_entrega_estimada")
   fechaEntregaReal     DateTime?   @map("fecha_entrega_real")
@@ -186,7 +169,6 @@ model OrdenTrabajo {
   cotizacion       Cotizacion?           @relation(fields: [cotizacionId], references: [id], onDelete: SetNull)
   cliente          Cliente               @relation(fields: [clienteId], references: [id], onDelete: Restrict)
   vehiculo         Vehiculo              @relation(fields: [vehiculoId], references: [id], onDelete: Restrict)
-  bahia            BahiaTrabajo?         @relation(fields: [bahiaId], references: [id], onDelete: SetNull)
   detallesServicios OrdenDetalleServicio[]
   detallesItems    OrdenDetalleItem[]
   gastos           GastoSalida[]

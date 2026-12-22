@@ -49,7 +49,6 @@ export default async function OrdenDetallePage({ params }: { params: Params }) {
     include: {
       cliente: true,
       vehiculo: true,
-      bahia: true,
       cotizacion: true,
       detallesServicios: {
         include: { servicio: true, personal: true },
@@ -187,12 +186,6 @@ export default async function OrdenDetallePage({ params }: { params: Params }) {
                   Programación
                 </p>
                 <dl className="mt-2 space-y-2 text-xs">
-                  <div className="flex items-center justify-between gap-3">
-                    <dt className="text-on-surface-variant">Bahía asignada</dt>
-                    <dd className="font-medium text-on-surface">
-                      {orden.bahia ? `${orden.bahia.codigo} · ${orden.bahia.nombre}` : "Sin asignar"}
-                    </dd>
-                  </div>
                   <div className="flex items-center justify-between gap-3">
                     <dt className="text-on-surface-variant">Entrega estimada</dt>
                     <dd className={cn("font-medium", vencida ? "text-danger" : "text-on-surface")}>

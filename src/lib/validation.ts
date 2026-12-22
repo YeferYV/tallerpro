@@ -157,7 +157,6 @@ export const ordenPayloadSchema = z
   .object({
     clienteId: z.string().uuid("Selecciona un cliente"),
     vehiculoId: z.string().uuid("Selecciona un vehículo"),
-    bahiaId: z.preprocess(emptyToUndefined, z.coerce.number().int().positive().optional()),
     fechaIngreso: z.coerce.date(),
     fechaEntregaEstimada: z.coerce.date(),
     montoAdelanto: z.coerce.number().min(0).default(0),

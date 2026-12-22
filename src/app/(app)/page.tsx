@@ -23,7 +23,6 @@ import { PeriodTabs } from "@/components/ui/period-tabs";
 import { EmptyState } from "@/components/ui/empty-state";
 import { DatePicker } from "@/components/ui/date-picker";
 import {
-  ESTADO_BAHIA,
   ESTADO_COTIZACION,
   formatDate,
   formatDateLong,
@@ -50,7 +49,6 @@ export default async function DashboardPage({ searchParams }: { searchParams: Se
     openBalance,
     statusGroups,
     recentQuotes,
-    bays,
     lowStock,
     overdueCount,
     pendingDestajo,
@@ -80,17 +78,6 @@ export default async function DashboardPage({ searchParams }: { searchParams: Se
       include: {
         cliente: true,
         vehiculo: true,
-      },
-    }),
-    prisma.bahiaTrabajo.findMany({
-      orderBy: { id: "asc" },
-      include: {
-        ordenes: {
-          where: { estado: { in: ["EN_PROCESO", "EN_ESPERA"] } },
-          include: { vehiculo: true, cliente: true },
-          orderBy: { fechaEntregaEstimada: "asc" },
-          take: 1,
-        },
       },
     }),
     prisma.almacenInventario.findMany({

@@ -192,7 +192,7 @@ export const cotizacionPayloadSchema = z
     clienteId: z.string().uuid("Selecciona un cliente"),
     vehiculoId: z.string().uuid("Selecciona un vehículo"),
     fechaVigencia: z.coerce.date(),
-    estado: z.enum(["BORRADOR", "AUTORIZADA"]).default("BORRADOR"),
+    estado: z.enum(["BORRADOR", "AUTORIZADA", "RECHAZADA"]).default("BORRADOR"),
     notas: optionalString,
     servicios: z
       .array(

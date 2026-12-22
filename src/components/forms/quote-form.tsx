@@ -1,12 +1,12 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { Plus, ShoppingCart, Trash2, Wrench } from "lucide-react";
+import { Eye, Plus, ShoppingCart, Trash2, Wrench } from "lucide-react";
 import { Modal } from "@/components/ui/modal";
 import { SubmitButton } from "@/components/ui/submit-button";
 import { DatePicker } from "@/components/ui/date-picker";
 import { FieldError, FormFeedback } from "@/components/ui/form-feedback";
-import { createCotizacion } from "@/lib/actions/cotizaciones";
+import { createCotizacion, updateCotizacion } from "@/lib/actions/cotizaciones";
 import { useModalAction } from "@/components/forms/use-modal-action";
 import { useQuoteDraftStore } from "@/stores/quote-draft-store";
 import { calcTotals, money, toDateInput } from "@/lib/format";
@@ -16,27 +16,50 @@ type Props = {
   clientes: OrderFormCliente[];
   servicios: { id: string; codigo: string; nombre: string; precioBase: number }[];
   items: { id: string; codigoSku: string; descripcion: string; precioVenta: number; unidadMedida: string }[];
+  cotizacion?: {
+    id: string;
+    codigo: string;
+    clienteId: string;
+    vehiculoId: string;
+    fechaVigencia: string;
+    estado: string;
+    notas: string | null;
+    detalles: {
+      tipo: string;
+      servicioId: string | null;
+      itemId: string | null;
+      descripcion: string;
+      cantidad: number;
+      precioUnitario: number;
+    }[];
+  };
   defaultOpen?: boolean;
 };
 
-export function CotizacionFormModal({ clientes, servicios, items, defaultOpen }: Props) {
+export function CotizacionFormModal({ clientes, servicios, items, cotizacion, defaultOpen }: Props) {
+  const isEdit = Boolean(cotizacion);
+  const hasDetachedDetails = cotizacion?.detalles.some(
+    (line) => (line.tipo === "SERVICIO" && !line.servicioId) || (line.tipo === "REPUESTO" && !line.itemId),
+  ) ?? false;
+  const isReadOnly = cotizacion?.estado === "CONVERTIDA_A_OT" || hasDetachedDetails;
   const draft = useQuoteDraftStore();
-  const { open, setOpen, state, formAction } = useModalAction(createCotizacion, {
+  const { open, setOpen, state, formAction } = useModalAction(isEdit ? updateCotizacion : createCotizacion, {
     defaultOpen,
     onSuccess: () => draft.clear(),
   });
   const errors = state?.fieldErrors ?? {};
 
-  const [clienteId, setClienteId] = useState(clientes[0]?.id ?? "");
+  const [clienteId, setClienteId] = useState(cotizacion?.clienteId ?? clientes[0]?.id ?? "");
   const cliente = clientes.find((item) => item.id === clienteId);
-  const [vehiculoId, setVehiculoId] = useState(cliente?.vehiculos[0]?.id ?? "");
+  const [vehiculoId, setVehiculoId] = useState(cotizacion?.vehiculoId ?? cliente?.vehiculos[0]?.id ?? "");
   const [fechaVigencia, setFechaVigencia] = useState(() => {
+    if (cotizacion) return cotizacion.fechaVigencia;
     const date = new Date();
     date.setDate(date.getDate() + 10);
     return toDateInput(date);
   });
-  const [estado, setEstado] = useState("BORRADOR");
-  const [notas, setNotas] = useState("");
+  const [estado, setEstado] = useState(cotizacion?.estado ?? "BORRADOR");
+  const [notas, setNotas] = useState(cotizacion?.notas ?? "");
   const [serviceId, setServiceId] = useState(servicios[0]?.id ?? "");
   const [itemId, setItemId] = useState(items[0]?.id ?? "");
 
@@ -66,22 +89,88 @@ export function CotizacionFormModal({ clientes, servicios, items, defaultOpen }:
   const selectedService = servicios.find((servicio) => servicio.id === serviceId);
   const selectedItem = items.find((item) => item.id === itemId);
 
+  function openForm() {
+    if (cotizacion) {
+      setClienteId(cotizacion.clienteId);
+      setVehiculoId(cotizacion.vehiculoId);
+      setFechaVigencia(cotizacion.fechaVigencia);
+      setEstado(cotizacion.estado);
+      setNotas(cotizacion.notas ?? "");
+      draft.clear();
+      for (const line of cotizacion.detalles) {
+        if (line.tipo === "SERVICIO" && line.servicioId) {
+          draft.addServicio({
+            servicioId: line.servicioId,
+            nombre: line.descripcion,
+            cantidad: line.cantidad,
+            precioUnitario: line.precioUnitario,
+          });
+        } else if (line.tipo === "REPUESTO" && line.itemId) {
+          const item = items.find((candidate) => candidate.id === line.itemId);
+          draft.addItem({
+            itemId: line.itemId,
+            nombre: line.descripcion,
+            unidad: item?.unidadMedida ?? "",
+            cantidad: line.cantidad,
+            precioUnitario: line.precioUnitario,
+          });
+        }
+      }
+    }
+    setOpen(true);
+  }
+
   return (
     <>
-      <button type="button" onClick={() => setOpen(true)} className="btn btn-secondary">
-        <Plus className="size-4" /> Nueva cotización
+      <button
+        type="button"
+        onClick={openForm}
+        className={isEdit ? "btn-icon" : "btn btn-secondary"}
+        title={isEdit ? "Ver y editar cotización" : undefined}
+        aria-label={cotizacion ? `Ver y editar cotización ${cotizacion.codigo}` : undefined}
+      >
+        {isEdit ? <Eye className="size-4" /> : <Plus className="size-4" />}
+        {isEdit ? null : "Nueva cotización"}
       </button>
 
       <Modal
         open={open}
         onClose={() => setOpen(false)}
-        title="Registrar nueva cotización"
-        description="Prepara una proforma con servicios y materiales. Podrás convertirla en OT al autorizarla."
+        title={isEdit ? "Editar cotización" : "Registrar nueva cotización"}
+        description={
+          isReadOnly
+            ? hasDetachedDetails
+              ? "Esta cotización tiene líneas vinculadas a registros eliminados y solo puede consultarse."
+              : "Esta cotización ya está vinculada a una orden de trabajo y solo puede consultarse."
+            : isEdit
+              ? "Actualiza el cliente, la vigencia, el estado, las notas y las líneas de la cotización."
+              : "Prepara una proforma con servicios y materiales. Podrás convertirla en OT al autorizarla."
+        }
         size="lg"
       >
         <form action={formAction} className="space-y-5">
+          {cotizacion ? <input type="hidden" name="id" value={cotizacion.id} /> : null}
           <input type="hidden" name="payload" value={payload} />
           <FormFeedback state={state} />
+          {isReadOnly && hasDetachedDetails ? (
+            <div className="rounded-lg bg-surface px-3 py-2 text-xs text-on-surface-variant">
+              <p>Estas líneas no se pueden editar porque su registro de catálogo fue eliminado:</p>
+              <ul className="mt-1 list-inside list-disc">
+                {cotizacion?.detalles
+                  .filter((line) => (line.tipo === "SERVICIO" && !line.servicioId) || (line.tipo === "REPUESTO" && !line.itemId))
+                  .map((line, index) => (
+                    <li key={`${line.tipo}-${index}`}>
+                      {line.descripcion} — {line.cantidad} × {money(line.precioUnitario)}
+                    </li>
+                  ))}
+              </ul>
+            </div>
+          ) : isReadOnly ? (
+            <p className="rounded-lg bg-surface px-3 py-2 text-xs text-on-surface-variant">
+              Cotización convertida: los datos ya no se pueden modificar.
+            </p>
+          ) : null}
+          <fieldset disabled={isReadOnly} className="contents">
 
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div>
@@ -151,6 +240,7 @@ export function CotizacionFormModal({ clientes, servicios, items, defaultOpen }:
               >
                 <option value="BORRADOR">Borrador</option>
                 <option value="AUTORIZADA">Autorizada</option>
+                {isEdit ? <option value="RECHAZADA">Rechazada</option> : null}
               </select>
             </div>
           </div>
@@ -349,12 +439,15 @@ export function CotizacionFormModal({ clientes, servicios, items, defaultOpen }:
               <span className="tabular-nums">{money(totals.total)}</span>
             </div>
           </div>
+          </fieldset>
 
           <div className="flex items-center justify-end gap-2 border-t border-outline-variant pt-4">
             <button type="button" className="btn btn-secondary" onClick={() => setOpen(false)}>
               Cancelar
             </button>
-            <SubmitButton>Guardar cotización</SubmitButton>
+            {!isReadOnly ? (
+              <SubmitButton>{isEdit ? "Guardar cambios" : "Guardar cotización"}</SubmitButton>
+            ) : null}
           </div>
         </form>
       </Modal>

@@ -28,6 +28,9 @@ export async function createCotizacion(
   }
 
   const data = parsed.data;
+  if (data.estado === "RECHAZADA") {
+    return actionError("Una cotización nueva no puede crearse como rechazada.");
+  }
   const totals = calcTotals([...data.servicios, ...data.items]);
   const vehicle = await prisma.vehiculo.findUnique({ where: { id: data.vehiculoId } });
   if (!vehicle || vehicle.clienteId !== data.clienteId) {
@@ -86,6 +89,96 @@ export async function createCotizacion(
     return actionOk(`Cotización ${cotizacion.codigo} registrada correctamente.`, { id: cotizacion.id });
   } catch (error) {
     return actionError(prismaMessage(error, "No se pudo registrar la cotización."));
+  }
+}
+
+export async function updateCotizacion(_prev: ActionResult | null, formData: FormData): Promise<ActionResult> {
+  await requireSession();
+  const parsedId = idSchema.safeParse(formData.get("id"));
+  const parsed = cotizacionPayloadSchema.safeParse(jsonPayload(formData));
+  if (!parsedId.success) return actionError("Cotización inválida.");
+  if (!parsed.success) return actionError("Revisa los datos de la cotización.", zodErrors(parsed.error));
+
+  const data = parsed.data;
+  const vehicle = await prisma.vehiculo.findUnique({ where: { id: data.vehiculoId } });
+  if (!vehicle || vehicle.clienteId !== data.clienteId) {
+    return actionError("El vehículo seleccionado no pertenece al cliente.");
+  }
+
+  const serviceIds = [...new Set(data.servicios.map((line) => line.servicioId))];
+  const itemIds = [...new Set(data.items.map((line) => line.itemId))];
+  const [servicios, items] = await Promise.all([
+    prisma.servicioCatalogo.findMany({ where: { id: { in: serviceIds } } }),
+    prisma.almacenInventario.findMany({ where: { id: { in: itemIds } } }),
+  ]);
+  if (servicios.length !== serviceIds.length) return actionError("Uno de los servicios ya no existe.");
+  if (items.length !== itemIds.length) return actionError("Uno de los materiales ya no existe.");
+
+  const servicioMap = new Map(servicios.map((servicio) => [servicio.id, servicio]));
+  const itemMap = new Map(items.map((item) => [item.id, item]));
+  const totals = calcTotals([...data.servicios, ...data.items]);
+
+  try {
+    await prisma.$transaction(async (tx) => {
+      const cotizacion = await tx.cotizacion.findUnique({
+        where: { id: parsedId.data },
+        include: {
+          orden: { select: { id: true } },
+          detalles: { select: { tipo: true, servicioId: true, itemId: true } },
+        },
+      });
+      if (!cotizacion) throw new Error("La cotización ya no existe.");
+      if (cotizacion.estado === "CONVERTIDA_A_OT" || cotizacion.orden) {
+        throw new Error("No se puede editar una cotización convertida en orden de trabajo.");
+      }
+      if (
+        cotizacion.detalles.some(
+          (line) => (line.tipo === "SERVICIO" && !line.servicioId) || (line.tipo === "REPUESTO" && !line.itemId),
+        )
+      ) {
+        throw new Error("No se puede editar una cotización con líneas vinculadas a registros eliminados.");
+      }
+
+      await tx.cotizacion.update({
+        where: { id: cotizacion.id },
+        data: {
+          clienteId: data.clienteId,
+          vehiculoId: data.vehiculoId,
+          fechaVigencia: data.fechaVigencia,
+          subtotal: totals.subtotal,
+          igv: totals.igv,
+          total: totals.total,
+          estado: data.estado,
+          notas: data.notas,
+          detalles: {
+            deleteMany: {},
+            create: [
+              ...data.servicios.map((line) => ({
+                tipo: "SERVICIO",
+                servicioId: line.servicioId,
+                descripcion: servicioMap.get(line.servicioId)?.nombre ?? "Servicio",
+                cantidad: line.cantidad,
+                precioUnitario: line.precioUnitario,
+                subtotal: round2(line.cantidad * line.precioUnitario),
+              })),
+              ...data.items.map((line) => ({
+                tipo: "REPUESTO",
+                itemId: line.itemId,
+                descripcion: itemMap.get(line.itemId)?.descripcion ?? "Material",
+                cantidad: line.cantidad,
+                precioUnitario: line.precioUnitario,
+                subtotal: round2(line.cantidad * line.precioUnitario),
+              })),
+            ],
+          },
+        },
+      });
+    });
+
+    refreshAll();
+    return actionOk("Cotización actualizada correctamente.");
+  } catch (error) {
+    return actionError(prismaMessage(error, "No se pudo actualizar la cotización."));
   }
 }
 

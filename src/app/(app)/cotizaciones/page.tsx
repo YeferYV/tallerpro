@@ -18,7 +18,7 @@ import { CotizacionFormModal } from "@/components/forms/quote-form";
 import { CotizacionActions } from "@/components/forms/quote-actions";
 import { DeleteButton } from "@/components/ui/delete-button";
 import { deleteCotizacion } from "@/lib/actions/cotizaciones";
-import { ESTADO_COTIZACION, formatDate, money, num } from "@/lib/format";
+import { ESTADO_COTIZACION, formatDate, money, num, toDateInput } from "@/lib/format";
 import { cn } from "@/lib/cn";
 
 export const metadata = { title: "Cotizaciones" };
@@ -275,6 +275,39 @@ export default async function CotizacionesPage({ searchParams }: { searchParams:
                       </td>
                       <td className="align-top">
                         <div className="flex items-center justify-end gap-1">
+                          <CotizacionFormModal
+                            clientes={clienteOptions}
+                            servicios={servicios.map((servicio) => ({
+                              id: servicio.id,
+                              codigo: servicio.codigo,
+                              nombre: servicio.nombre,
+                              precioBase: num(servicio.precioBase),
+                            }))}
+                            items={items.map((item) => ({
+                              id: item.id,
+                              codigoSku: item.codigoSku,
+                              descripcion: item.descripcion,
+                              precioVenta: num(item.precioVenta),
+                              unidadMedida: item.unidadMedida,
+                            }))}
+                            cotizacion={{
+                              id: cotizacion.id,
+                              codigo: cotizacion.codigo,
+                              clienteId: cotizacion.clienteId,
+                              vehiculoId: cotizacion.vehiculoId,
+                              fechaVigencia: toDateInput(cotizacion.fechaVigencia),
+                              estado: cotizacion.estado,
+                              notas: cotizacion.notas,
+                              detalles: cotizacion.detalles.map((line) => ({
+                                tipo: line.tipo,
+                                servicioId: line.servicioId,
+                                itemId: line.itemId,
+                                descripcion: line.descripcion,
+                                cantidad: line.cantidad,
+                                precioUnitario: num(line.precioUnitario),
+                              })),
+                            }}
+                          />
                           <CotizacionActions
                             cotizacionId={cotizacion.id}
                             estado={cotizacion.estado}

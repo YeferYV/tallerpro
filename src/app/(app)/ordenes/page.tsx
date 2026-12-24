@@ -386,6 +386,7 @@ export default async function OrdenesPage({ searchParams }: { searchParams: Sear
                               estado: orden.estado,
                               montoAdelanto: num(orden.montoAdelanto),
                               subtotal: num(orden.subtotal),
+                              descuento: num(orden.descuento),
                               igv: num(orden.igv),
                               total: num(orden.total),
                               saldoPendiente: num(orden.saldoPendiente),

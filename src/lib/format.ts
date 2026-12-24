@@ -13,6 +13,22 @@ export function calcTotals(lines: { cantidad: number; precioUnitario: number }[]
   return { subtotal, igv, total: round2(subtotal + igv) };
 }
 
+export function calcOrderTotals(
+  lines: { cantidad: number; precioUnitario: number }[],
+  descuento: number,
+) {
+  const { subtotal } = calcTotals(lines);
+  const appliedDiscount = round2(Math.min(subtotal, Math.max(0, descuento)));
+  const baseImponible = round2(subtotal - appliedDiscount);
+  const igv = round2(baseImponible * IGV_RATE);
+  return {
+    subtotal,
+    descuento: appliedDiscount,
+    igv,
+    total: round2(baseImponible + igv),
+  };
+}
+
 export const moneyFormatter = new Intl.NumberFormat("es-PE", {
   style: "currency",
   currency: "PEN",

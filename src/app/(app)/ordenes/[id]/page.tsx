@@ -431,6 +431,16 @@ export default async function OrdenDetallePage({ params }: { params: Params }) {
                 <span className="tabular-nums text-on-surface">{money(orden.subtotal)}</span>
               </div>
               <div className="flex items-center justify-between text-on-surface-variant">
+                <span>Descuento</span>
+                <span className="tabular-nums text-danger">−{money(orden.descuento)}</span>
+              </div>
+              <div className="flex items-center justify-between text-on-surface-variant">
+                <span>Base imponible</span>
+                <span className="tabular-nums text-on-surface">
+                  {money(num(orden.subtotal) - num(orden.descuento))}
+                </span>
+              </div>
+              <div className="flex items-center justify-between text-on-surface-variant">
                 <span>IGV (18%)</span>
                 <span className="tabular-nums text-on-surface">{money(orden.igv)}</span>
               </div>

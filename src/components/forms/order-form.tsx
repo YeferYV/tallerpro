@@ -11,7 +11,7 @@ import { FieldError, FormFeedback } from "@/components/ui/form-feedback";
 import { createOrden, updateOrden } from "@/lib/actions/ordenes";
 import { useModalAction } from "@/components/forms/use-modal-action";
 import { useOrderDraftStore } from "@/stores/order-draft-store";
-import { calcTotals, ESTADO_ORDEN, formatDate, money, toDateInput } from "@/lib/format";
+import { calcOrderTotals, ESTADO_ORDEN, formatDate, money, toDateInput } from "@/lib/format";
 import { cn } from "@/lib/cn";
 
 export type OrderFormCliente = {
@@ -72,6 +72,7 @@ type Props = {
     estado: string;
     montoAdelanto: number;
     subtotal: number;
+    descuento: number;
     igv: number;
     total: number;
     saldoPendiente: number;
@@ -115,6 +116,7 @@ export function OrdenFormModal({ clientes, empresa, servicios, personal, items, 
       draft.clear();
       setObservaciones("");
       setAdelanto(0);
+      setDescuento(0);
     },
   });
   const errors = state?.fieldErrors ?? {};
@@ -136,13 +138,14 @@ export function OrdenFormModal({ clientes, empresa, servicios, personal, items, 
     return toDateInput(date);
   });
   const [adelanto, setAdelanto] = useState(orden?.montoAdelanto ?? 0);
+  const [descuento, setDescuento] = useState(orden?.descuento ?? 0);
   const [observaciones, setObservaciones] = useState(orden?.observaciones ?? "");
   const [serviceId, setServiceId] = useState(selectableServices[0]?.id ?? "");
   const [itemId, setItemId] = useState(selectableItems[0]?.id ?? "");
 
   const totals = useMemo(
-    () => calcTotals([...draft.servicios, ...draft.items]),
-    [draft.servicios, draft.items],
+    () => calcOrderTotals([...draft.servicios, ...draft.items], Number(descuento) || 0),
+    [draft.servicios, draft.items, descuento],
   );
 
   const payload = JSON.stringify({
@@ -151,6 +154,7 @@ export function OrdenFormModal({ clientes, empresa, servicios, personal, items, 
     fechaIngreso,
     fechaEntregaEstimada: fechaEntrega,
     montoAdelanto: Number(adelanto) || 0,
+    descuento: Number(descuento) || 0,
     observaciones,
     servicios: draft.servicios.map((line) => ({
       servicioId: line.servicioId,
@@ -230,6 +234,7 @@ export function OrdenFormModal({ clientes, empresa, servicios, personal, items, 
       setFechaIngreso(orden.fechaIngreso);
       setFechaEntrega(orden.fechaEntregaEstimada);
       setAdelanto(orden.montoAdelanto);
+      setDescuento(orden.descuento);
       setObservaciones(orden.observaciones ?? "");
       draft.clear();
       for (const line of orden.detallesServicios) {
@@ -379,6 +384,24 @@ export function OrdenFormModal({ clientes, empresa, servicios, personal, items, 
                 onChange={(event) => setAdelanto(Number(event.target.value))}
                 className="input"
               />
+            </div>
+            <div>
+              <label className="field-label" htmlFor="descuento">
+                Descuento (S/)
+              </label>
+              <input
+                id="descuento"
+                type="number"
+                step="0.01"
+                min="0"
+                max={totals.subtotal}
+                value={descuento}
+                onChange={(event) => setDescuento(Number(event.target.value))}
+                className="input"
+              />
+              <p className="mt-1 text-[10px] text-on-surface-variant">
+                Se aplica al subtotal antes de calcular el IGV.
+              </p>
             </div>
           </div>
 
@@ -596,6 +619,16 @@ export function OrdenFormModal({ clientes, empresa, servicios, personal, items, 
                 <span className="tabular-nums text-on-surface">{money(totals.subtotal)}</span>
               </div>
               <div className="flex justify-between py-0.5 text-on-surface-variant">
+                <span>Descuento</span>
+                <span className="tabular-nums text-danger">−{money(totals.descuento)}</span>
+              </div>
+              <div className="flex justify-between py-0.5 text-on-surface-variant">
+                <span>Base imponible</span>
+                <span className="tabular-nums text-on-surface">
+                  {money(totals.subtotal - totals.descuento)}
+                </span>
+              </div>
+              <div className="flex justify-between py-0.5 text-on-surface-variant">
                 <span>IGV (18%)</span>
                 <span className="tabular-nums text-on-surface">{money(totals.igv)}</span>
               </div>
@@ -780,6 +813,14 @@ export function OrdenFormModal({ clientes, empresa, servicios, personal, items, 
                     <div className="flex justify-between py-1 text-xs text-slate-600">
                       <span>Subtotal</span>
                       <span>{money(totals.subtotal)}</span>
+                    </div>
+                    <div className="flex justify-between py-1 text-xs text-slate-600">
+                      <span>Descuento</span>
+                      <span>−{money(totals.descuento)}</span>
+                    </div>
+                    <div className="flex justify-between py-1 text-xs text-slate-600">
+                      <span>Base imponible</span>
+                      <span>{money(totals.subtotal - totals.descuento)}</span>
                     </div>
                     <div className="flex justify-between py-1 text-xs text-slate-600">
                       <span>IGV (18%)</span>

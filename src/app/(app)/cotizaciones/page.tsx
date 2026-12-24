@@ -35,6 +35,7 @@ export default async function CotizacionesPage({ searchParams }: { searchParams:
     where.OR = [
       { codigo: { contains: params.q } },
       { cliente: { nombreRazonSocial: { contains: params.q } } },
+      { cliente: { numeroDocumento: { contains: params.q } } },
       { vehiculo: { placa: { contains: params.q } } },
     ];
   }
@@ -181,7 +182,7 @@ export default async function CotizacionesPage({ searchParams }: { searchParams:
             </span>
           </div>
           <FilterForm className="xl:justify-end">
-            <SearchField placeholder="Buscar por código, cliente o placa…" />
+            <SearchField placeholder="Buscar por código, cliente, DNI/RUC/pasaporte o placa…" />
             <select name="estado" defaultValue={params.estado ?? ""} className="select h-9 w-48 text-sm">
               <option value="">Todos los estados</option>
               {ESTADOS.map((estado) => (

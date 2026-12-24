@@ -12,7 +12,7 @@ import {
   updateOrdenEstadoSchema,
   zodErrors,
 } from "@/lib/validation";
-import { calcTotals, padNumber, round2 } from "@/lib/format";
+import { calcOrderTotals, calcTotals, padNumber, round2 } from "@/lib/format";
 import { jsonPayload, nextCode, prismaMessage, refreshAll, requireSession } from "./helpers";
 
 async function recalcOrden(tx: Prisma.TransactionClient, ordenId: string) {
@@ -22,20 +22,21 @@ async function recalcOrden(tx: Prisma.TransactionClient, ordenId: string) {
     tx.ordenTrabajo.findUniqueOrThrow({ where: { id: ordenId } }),
   ]);
 
-  const subtotal = round2(
-    servicios.reduce((acc, line) => acc + Number(line.precioUnitario) * line.cantidad, 0) +
-      items.reduce((acc, line) => acc + Number(line.precioUnitario) * line.cantidad, 0),
+  const totals = calcOrderTotals(
+    [...servicios, ...items].map((line) => ({
+      cantidad: line.cantidad,
+      precioUnitario: Number(line.precioUnitario),
+    })),
+    Number(orden.descuento),
   );
-  const igv = round2(subtotal * 0.18);
-  const total = round2(subtotal + igv);
-  const saldoPendiente = round2(Math.max(0, total - Number(orden.montoAdelanto)));
+  const saldoPendiente = round2(Math.max(0, totals.total - Number(orden.montoAdelanto)));
 
   await tx.ordenTrabajo.update({
     where: { id: ordenId },
-    data: { subtotal, igv, total, saldoPendiente },
+    data: { ...totals, saldoPendiente },
   });
 
-  return { subtotal, igv, total };
+  return totals;
 }
 
 async function generateOtNumber(tx: Prisma.TransactionClient) {
@@ -63,7 +64,12 @@ export async function createOrden(_prev: ActionResult | null, formData: FormData
     return actionError("La fecha de entrega no puede ser anterior a la fecha de ingreso.");
   }
 
-  const totals = calcTotals([...data.servicios, ...data.items]);
+  const lines = [...data.servicios, ...data.items];
+  const baseTotals = calcTotals(lines);
+  if (data.descuento > baseTotals.subtotal) {
+    return actionError("El descuento no puede superar el subtotal de la orden.");
+  }
+  const totals = calcOrderTotals(lines, data.descuento);
   if (data.montoAdelanto > totals.total) {
     return actionError("El adelanto no puede superar el total de la orden.");
   }
@@ -103,7 +109,7 @@ export async function createOrden(_prev: ActionResult | null, formData: FormData
   try {
     const result = await prisma.$transaction(async (tx) => {
       const numeroOt = await generateOtNumber(tx);
-      const saldoPendiente = round2(totals.total - data.montoAdelanto);
+      const saldoPendiente = round2(Math.max(0, totals.total - data.montoAdelanto));
 
       const orden = await tx.ordenTrabajo.create({
         data: {
@@ -114,6 +120,7 @@ export async function createOrden(_prev: ActionResult | null, formData: FormData
           fechaEntregaEstimada: data.fechaEntregaEstimada,
           estado: "EN_PROCESO",
           subtotal: totals.subtotal,
+          descuento: totals.descuento,
           igv: totals.igv,
           total: totals.total,
           montoAdelanto: data.montoAdelanto,
@@ -181,7 +188,12 @@ export async function updateOrden(_prev: ActionResult | null, formData: FormData
     return actionError("La fecha de entrega no puede ser anterior a la fecha de ingreso.");
   }
 
-  const totals = calcTotals([...data.servicios, ...data.items]);
+  const lines = [...data.servicios, ...data.items];
+  const baseTotals = calcTotals(lines);
+  if (data.descuento > baseTotals.subtotal) {
+    return actionError("El descuento no puede superar el subtotal de la orden.");
+  }
+  const totals = calcOrderTotals(lines, data.descuento);
   if (data.montoAdelanto > totals.total) {
     return actionError("El adelanto no puede superar el total de la orden.");
   }
@@ -278,6 +290,7 @@ export async function updateOrden(_prev: ActionResult | null, formData: FormData
           fechaIngreso: data.fechaIngreso,
           fechaEntregaEstimada: data.fechaEntregaEstimada,
           subtotal: totals.subtotal,
+          descuento: totals.descuento,
           igv: totals.igv,
           total: totals.total,
           montoAdelanto: data.montoAdelanto,

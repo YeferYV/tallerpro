@@ -158,6 +158,7 @@ model OrdenTrabajo {
   fechaEntregaReal     DateTime?   @map("fecha_entrega_real")
   estado               String @default("EN_PROCESO")
   subtotal             Decimal
+  descuento            Decimal     @default(0)
   igv                  Decimal
   total                Decimal
   montoAdelanto        Decimal     @default(0) @map("monto_adelanto")

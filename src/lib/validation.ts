@@ -160,6 +160,7 @@ export const ordenPayloadSchema = z
     fechaIngreso: z.coerce.date(),
     fechaEntregaEstimada: z.coerce.date(),
     montoAdelanto: z.coerce.number().min(0).default(0),
+    descuento: z.coerce.number().min(0).default(0),
     observaciones: optionalString,
     servicios: z
       .array(

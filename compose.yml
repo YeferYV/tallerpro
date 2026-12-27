@@ -1,0 +1,37 @@
+services:
+  db-seed:
+    profiles: [init]
+    build:
+      context: .
+      target: dependencies
+      args:
+        DATABASE_URL: "file:/app/data/dev.db"
+    environment:
+      DATABASE_URL: "file:/app/data/dev.db"
+    volumes:
+      - ./data:/app/data
+      - ./prisma:/app/prisma
+      - ./src:/app/src
+      - ./tsconfig.json:/app/tsconfig.json
+    command: sh -c "bun run db:push && bun run db:seed && chown -R 1000:1000 /app/data"
+
+  # Bun service (use with: docker compose up nextjs-standalone-with-bun --build)
+  nextjs-standalone-with-bun:
+    build:
+      context: .
+      args:
+        DATABASE_URL: "file:/app/data/dev.db"
+    image: ghcr.io/yeferyv/tallerpro
+    container_name: tallerpro
+    environment:
+      NODE_ENV: production
+      PORT: "3000"
+      DATABASE_URL: "file:/app/data/dev.db"
+      AUTH_SECRET: ${AUTH_SECRET}
+      AUTH_TRUST_HOST: "true"
+    volumes:
+      - ./data:/app/data
+    ports:
+      - "3000:3000"
+    restart: unless-stopped
+
